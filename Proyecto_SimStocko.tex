@@ -3,6 +3,9 @@
 \usepackage{amssymb, amsfonts, amsmath}
 \usepackage{color}
 \usepackage{subcaption}
+\usepackage{subcaption}
+\usepackage[style=authoryear]{biblatex}
+\addbibresource{referencias.bib}
 
 \title{Proyecto Simulación Estocástica(pending)}
 \author{Samantha Florencia Pueblas Sánchez \\ Isaac Garrido Islas \\ Carlos Gabriel Barrera Casasola}
@@ -20,8 +23,29 @@
 
 \section{Antecedentes}
 
+Los orígenes de el filtro de partículas Bayesiano nacen de los objetivos de la teoría de control, los cuales son: medir la salida actual del sistema, compararla con la referencia deseada (el objetivo) y actuar sobre las entradas para corregir el error.
+
+La historia del filtro de partículas óptimo comienza con el filtro de Wiener (Wiener, 1950), el objetivo principal de este método es minimizar el error cuadrático medio (MSE) entre la señal estimada y la señal original. Como todo método tiene sus limitaciones. La limitación del filtro de Wiener era que solo se podia aplicar a señales estacionarias, no fue sino hasta la publicación del artículo de Kalman en 1960 que se empezarían a popularizar estos métodos \cite{sarkka2023bayesian}.
+
+El filtro de Kalman resolvió la limitación del filtro de Wiener y lo desplazo por la simplicidad de este. El filtro de Kalman se caracterizo por ser de la clase de Filtros Bayesianos, aunque el filtro de Kalman en sus inicios fue derivado con el enfoque de mínimos cuadrados, las mismas ecuaciones se pueden derivar con estadística y probabilidad puramente Bayesiana \cite{sarkka2023bayesian}.
+
+La principal ventaja de un método de partículas a diferencia de un filtro de Kalman es que no necesitan linealización local o alguna cruda aproximación, solamente se necesita poder computacional suficiente para el tipo de algoritmos \cite{doucet2009tutorial}.
+
 
 \section{Marco Teórico}
+
+El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al., 2013) es proporcionar un mecanismo matemático que pueda utilizarse para modelar sistemas, teniendo en cuenta las incertidumbres propias de dichos sistemas y tomando decisiones conforme a principios racionales. Las herramientas de este mecanismo son las distribuciones de probabilidad y las reglas del cálculo de probabilidades.
+
+\subsection{Filtro de Recursión Bayesiano}
+
+
+\subsection{Filtro de Recursión Muestreo por Importancia}
+
+\subsection{Filtro de partículas Bootsrap}
+
+\subsection{Modelo de volatilidad estocástica}
+
+\subsection{Estimación de la verosimilitud}
 
 \section{Objetivos}
 
