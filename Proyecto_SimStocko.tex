@@ -1,20 +1,27 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
-\usepackage{amssymb, amsfonts, amsmath}
+\usepackage[spanish,es-tabla]{babel} 
+\usepackage{amssymb, amsfonts, amsmath, dsfont}
 \usepackage{color}
 \usepackage{subcaption}
-\usepackage{subcaption}
-\usepackage[style=authoryear]{biblatex}
+\usepackage[style=authoryear]{biblatex} % No quieren usar style=numeric?
+\usepackage[ruled, vlined, spanish]{algorithm2e} % Para escribir algoritmos para referencia ver
+% https://tug.ctan.org/macros/latex/contrib/algorithm2e/doc/algorithm2e.pdf
 \addbibresource{referencias.bib}
 
 \title{Proyecto Simulación Estocástica(pending)}
 \author{Samantha Florencia Pueblas Sánchez \\ Isaac Garrido Islas \\ Carlos Gabriel Barrera Casasola}
-\date{October 2026}
+\date{Noviembre 2026\\
+}
 
 \begin{document}
 \maketitle
 
 \section{Resumen}
+
+
+
+% Añadimos seccion de notación??
 
 \section{Introducción}
 % En la última parte de la introducción hay que decir como viene organizado el reporte
@@ -32,16 +39,104 @@ El filtro de Kalman resolvió la limitación del filtro de Wiener y lo desplazo 
 La principal ventaja de un método de partículas a diferencia de un filtro de Kalman es que no necesitan linealización local o alguna cruda aproximación, solamente se necesita poder computacional suficiente para el tipo de algoritmos \cite{doucet2009tutorial}.
 
 
+
 \section{Marco Teórico}
 
 El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al., 2013) es proporcionar un mecanismo matemático que pueda utilizarse para modelar sistemas, teniendo en cuenta las incertidumbres propias de dichos sistemas y tomando decisiones conforme a principios racionales. Las herramientas de este mecanismo son las distribuciones de probabilidad y las reglas del cálculo de probabilidades.
 
+%%%
+% Tal vez un paréntesis de estadistica bayesiana
+
+% Llegar a que el planteamiento bayesiano amerita utilizar metodos monte carlo
+%%%
+
+
+\subsection{Métodos Monte Carlo}
+Los métodos Monte Carlo permiten obtener aproximaciones a expresiones integrales complejas así como generar muestras de distribuciones complicadas; ambos requerimientos usuales al momento de tratar con la distribución posterior de un modelo bayesiano.
+
+
+La base de estos métodos, simplemente conocido como el método Monte Carlo, dice lo siguiente:
+
+
+Sea $X$ una variable aleatoria con función de densidad $f(x)$ y $(X_i)_{i\geq 1}$ una muestra aleatoria de $X$. Entonces, por la ley fuerte de los grandes números
+
+\begin{equation}
+	\frac{1}{N}\sum_{i=1}^{N} \varphi(X_i) \xrightarrow[N\to\infty]{c.s.} \mathbb{E}_f[\varphi(x)] = \int_{\mathbb{R}} \varphi(x) f(x) dx
+\end{equation}
+
+
+Es decir, podemos aproximar $\int_\mathbb{R}\varphi(x)f(x)dx$ promediando $\varphi(X_i)$ donde $X_i$ son muestras aleatorias simuladas con distribución $f.$
+
+
+Es importante notar que si $\varphi(x) = \mathds{1}_A(x)$ es una indicadora con $A$ un conjunto medible, entonces la aproximación Monte Carlo es una aproximación a una medida de probabilidad.
+
+\subsubsection{Muestreo por Importancia}
+En ocasiones, generar muestras directamente de la distribución objetivo $f$ es poco eficiente o no es posible. Una alternativa a estos casos, es generar las muestras no de $f$ sino de otra distribución $g$ más fácil de simular. 
+
+
+Si $\sup(f)\subseteq \sup(g)$ podemos escribir
+$$
+\mathbb{E}_f[\varphi(X)] = \int_{\mathbb{R}} \varphi(x) f(x) dx = \int_{\mathbb{R}} \varphi(x) \frac{f(x)}{g(x)} g(x) dx = \mathbb{E}_g [w(x) \varphi(x)]
+$$
+
+Donde $w(x)=\frac{f(x)}{g(x)}$ es llamada la función de pesos.
+
+De esta forma, es posible aproximar $\mathbb{E}_f[\varphi(X)]$ 
+de la siguiente forma
+\begin{equation}
+	\frac{1}{N}\sum_{i=1}^{N} \varphi(X_i)w_i \approx \mathbb{E}_g[w(x)\varphi(X)] = \mathbb{E}_f[\varphi(X)]
+\end{equation}
+Donde $w_i = w(X_i)$ son llamados los \textbf{\emph{pesos de importancia}}.
+
+
+
+\subsubsection{Métodos Monte Carlo Secuenciales}
+Los métodos Moneta Carlo Secuenciales (SMC) son una clase de métodos Monte Carlo que muestrean secuencialmente de una sucesión de densidades de probabilidad $\{\pi_n(x_{1:n})\}$ de dimensión creciente \cite{doucet2009tutorial} en el espacio producto $\mathcal{X}^n$. Esto los hace un marco adecuado para el estudio de problemas de filtrado (\textit{ffiltering}) y de suavizamiento (\textit{smoothering}). En particular, el filtro de recursión bayesiano, de muestreo por importancia y el filtro de partículas \textit{bootstrap} pertenecen a esta categoría.
+
+
+Los métodos SMC se componen de un muestreo por importancia secuencial y un remuestreo condicional (\cite{chopin2020SMC}, \cite{dhayalkar2025particlefiltersimplestepbystep})
+
+
+Aunque el tratamiento formal de estos métodos requiere notación de la teoría de la medid, kernels de transición de un espacio de estados en si mismo y modelos de Feynman-Kac (ver \cite{chopin2020SMC}, \cite{delmoral2013MeanField}), estos quedan fuera del rango de este trabajo.
+
 \subsection{Filtro de Recursión Bayesiano}
+
+
+\begin{algorithm}
+	
+	\KwData{Input}
+	\KwResult{output}
+	
+	\caption{Filtro de Recursión Bayesiano\label{RB}}
+\end{algorithm}
 
 
 \subsection{Filtro de Recursión Muestreo por Importancia}
 
+
+\begin{algorithm}
+
+	\KwData{Input}
+	\KwResult{output}
+	
+	\caption{Filtro de Recursión Muestreo por Importancia\label{SI}}
+\end{algorithm}
+
+
+
+
+
 \subsection{Filtro de partículas Bootsrap}
+
+
+
+\begin{algorithm}
+	
+	\KwData{Input}
+	\KwResult{output}
+	
+	\caption{Filtro de partículas Bootsap\label{IR}}
+\end{algorithm}
 
 \subsection{Modelo de volatilidad estocástica}
 
@@ -56,5 +151,13 @@ El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al.,
 \section{Discusión}
 
 \section{Conclusiones}
+
+
+% Si queda muy de más lo quitamos, solo es mencionar que se puede generalizar y así tratar distintos filtros en un solo marco teorico-conceptual para estudiar la convergencia de estos metodos y asi
+\section*{A. Marco integrador: Modelo de Feynman-Kac} 
+
+Una forma de generalizar los métodos Monte Carlo Secuenciales es por medio de la teoría de campo medio (MFT)
+
+\printbibliography
 
 \end{document}
