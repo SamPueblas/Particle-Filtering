@@ -350,9 +350,7 @@ El algoritmo resultante se muestra a continuación
 
 \subsubsection{Filtro de partículas Bootsrap}
 
-
-
-\begin{algorithm}
+\begin{algorithm}[h]
 	\DontPrintSemicolon
 	\KwData{Input}
 	\KwResult{output}
@@ -360,7 +358,59 @@ El algoritmo resultante se muestra a continuación
 	\caption{Filtro de partículas Bootsap\label{IR}}
 \end{algorithm}
 
+
 \subsection{Modelo de volatilidad estocástica}
+
+\subsubsection{Introducción a los modelos de volatilidad estocástica}
+Para profundizar en los modelos de volatilidad estocástica (MVE), es necesario introducir primero el concepto de volatilidad. En matemáticas financieras, esta describe la incertidumbre asociada a futuras acciones económicas y financieras. Por ende, este concepto suele tener una connotación negativa, pues cuanto mayor es la volatilidad, mayor es el riesgo asociado a la inversión (\cite{perez2016introduccion}).
+
+Dentro de la teoría de finanzas el dilema entre riesgo y beneficio es fundamental, pues los agentes económicos siempre pretenderán minimizar las pérdidas previstas y maximizar los beneficios esperados. De este modo, el modelado de la volatilidad se torna esencial en todo este proceso, ya que al conocer el riesgo se puede evitarlo o reducirlo.  Si bien existen múltiples enfoques para modelar la volatilidad desde distintas perspectivas, el que resulta de interés para el presente proyecto parte de considerarla como un proceso aleatorio. Sin embargo, esta característica introduce dificultades en su estimación, debido a que la función de verosimilitud no puede obtenerse fácilmente de forma exacta, lo que hace necesario recurrir a distintos métodos de estimación (\cite{perez2016introduccion}). 
+
+Asimismo, cabe destacar que, según \cite{hinojosa_filtro}, los MVE presentan ciertas facilidades a la hora de tratar con los rendimientos de los activos, pues estos pueden reproducir algunas de sus propiedades, tales como:
+\begin{itemize}
+	\item \textbf{Agrupamiento de volatilidad.} Los MVE pueden representar tanto a los periodos de alta volatilidad, como de baja volatilidad.
+	\item \textbf{Efecto de apalancamiento.} Estos métodos pueden reproducir las fluctuaciones en el precio de las acciones, relacionadas de forma negativa con la volatilidad.
+	\item \textbf{Co-movimeintos.} Si la volatilidad de un activo cambia de dirección, entonces otros activos seguirán esa dirección.
+\end{itemize}
+
+\subsubsection{Definición del modelo de volatilidad estocástica}
+Una alternativa para modelar el comportamiento de la volatilidad financiera consiste en considerar que esta evoluciona de acuerdo con un proceso estocástico no observable. Bajo este enfoque y segun \cite{perez2016introduccion}, los rendimientos financieros dependen de una variable latente que determina su varianza condicional y cuya dinámica se encuentra gobernada por un proceso aleatorio. De esta manera, se introduce el modelo de volatilidad estocástica, cuya formulación básica está dada por:
+
+$$
+y_t = \exp\left(\frac{h_t}{2}\right)\varepsilon_t\\
+$$
+$$
+h_t = \mu+\phi(h_{t-1}-\mu)+\sigma_\eta\eta_t
+$$
+
+Donde:
+\begin{itemize}
+	\item $y_t$: rendimiento financiero observado en el instante $t$.
+	\item $h_t$: logaritmo de la varianza condicional de los rendimientos, por lo que constituye la variable latente del modelo.
+	\item $\varepsilon_t$: perturbación aleatoria asociada a la ecuación de observación.
+	\item $\eta_t$: perturbación aleatoria que interviene en la evolución del proceso latente.
+	\item $\mu$: media de largo plazo del proceso latente.
+	\item $\phi$: parámetro de persistencia de la volatilidad.
+	\item $\sigma_\eta$: desviación estándar de las innovaciones del proceso latente.
+\end{itemize}
+
+Ahora bien, se supone que los términos de perturbación son independientes entre sí y satisfacen que:
+
+$$
+\varepsilon_t,\eta_t\overset{iid}{\sim}N(0,1)
+$$
+
+Asimismo, se consideran las condiciones $|\phi|<1$ y $\sigma_\eta>0$, de modo que el proceso latente sea estacionario.
+
+En particular, la primera ecuación establece que los rendimientos siguen una distribución normal de media cero y varianza $e^{h_t}$, la cual cambia a lo largo del tiempo conforme evoluciona el estado latente. Por su parte, la segunda ecuación describe dicha evolución mediante un proceso autorregresivo de primer orden alrededor de su media de largo plazo. Así, la volatilidad no se determina directamente a partir de los rendimientos pasados, sino que depende de una variable aleatoria no observable que introduce variabilidad en la dispersión de las observaciones.
+
+\subsubsection{Densidad de observación}
+
+\subsubsection{Densidad de transición}
+
+\subsubsection{Distribución invariante del proceso latente}
+
+\subsubsection{Representación como modelo de espacio de estados}
 
 \subsection{Estimación de la verosimilitud}
 
