@@ -5,6 +5,11 @@
 \usepackage{color}
 \usepackage{subcaption}
 \usepackage[style=authoryear]{biblatex} % No quieren usar style=numeric?
+\usepackage{xcolor}
+\usepackage{framed} % Para el recuadro sombreado
+
+% Definimos el color gris claro para el fondo del recuadro
+\definecolor{shadecolor}{gray}{0.85}
 \usepackage[ruled, vlined, spanish]{algorithm2e} % Para escribir algoritmos para referencia ver
 % https://tug.ctan.org/macros/latex/contrib/algorithm2e/doc/algorithm2e.pdf
 \SetKwComment{Com}{}{}
@@ -24,7 +29,7 @@
 
 
 
-% Añadimos seccion de notación??
+\section{Notación}
 
 \section{Introducción}
 % En la última parte de la introducción hay que decir como viene organizado el reporte
@@ -45,6 +50,7 @@ La principal ventaja de un método de partículas a diferencia de un filtro de K
 
 \section{Marco Teórico}
 
+\section{Inferencia Bayesiana}
 El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al., 2013) es proporcionar un mecanismo matemático que pueda utilizarse para modelar sistemas, teniendo en cuenta las incertidumbres propias de dichos sistemas y tomando decisiones conforme a principios racionales. Las herramientas de este mecanismo son las distribuciones de probabilidad y las reglas del cálculo de probabilidades.
 
 %%%
@@ -52,7 +58,26 @@ El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al.,
 
 % Llegar a que el planteamiento bayesiano amerita utilizar metodos monte carlo
 %%%
+La inferencia bayesiana es el método de inferencia más potente y general disponible, ya que permite incorporar toda la información al alcance del analista \cite{stone2023introduction}.
 
+Existen tres elementos clave para trabajar con la inferencia bayesiana:
+
+\begin{itemize}
+	\item Probabilidad subjetiva
+	\item Funciones de verosimilitud 
+	\item Recursión bayesiana
+\end{itemize}
+
+$\textit{Probabilidad subjetiva}$:  A menudo se dispone de información sobre el parámetro que se desea estimar que no proviene de mediciones, datos u otros métodos objetivos. Con frecuencia, se trata de información valiosa que debería utilizarse para ayudar a estimar dicho parámetro.\cite{stone2023introduction}
+
+$\textit{Funciones de verosimilitud}$ : Las funciones de verosimilitud desempeñan un papel fundamental, ya que transforman todo tipo de mediciones en funciones definidas sobre el espacio de estados del parámetro. Este método nos permite combinar la información contenida en dicha medición con la distribución a priori del parámetro para obtener la distribución a posteriori, empleando el teorema de Bayes. \cite{stone2023introduction}
+
+$\textit{Recursión bayesiana}$ : A medida que se dispone de nuevos datos, la recursión bayesiana nos permite revisar nuestra estimación del parámetro de interés de una manera recursiva y fundamentada. Supongamos que hemos calculado la distribución a posteriori de un parámetro a partir de $n$ mediciones o datos y, posteriormente, recibimos una nueva medición un dato adicional, el $(n+1)$-ésimo. La recursión bayesiana nos permite calcular la distribución a posteriori a partir de las $n+1$ mediciones utilizando la distribución a posteriori obtenida con las primeras $n$ mediciones como distribución a priori, combinándola con la función de verosimilitud correspondiente a la $(n+1)$-ésima medición mediante la regla de Bayes. \cite{stone2023introduction}
+
+
+
+
+Las razones teóricas expuestas anteriormente confieren a la inferencia bayesiana un carácter general y potente. A menudo, uno o varios de los pasos de la inferencia bayesiana requieren evaluar integrales que deben calcularse mediante métodos Monte Carlo. La necesidad de emplear métodos numéricos en la inferencia bayesiana para estimar cantidades estocásticas que varían en el tiempo ha impulsado el desarrollo de los filtros de partículas.
 
 \subsection{Métodos Monte Carlo}
 Los métodos Monte Carlo permiten obtener aproximaciones a expresiones integrales complejas así como generar muestras de distribuciones complicadas; ambos requerimientos usuales al momento de tratar con la distribución posterior de un modelo bayesiano.
@@ -110,28 +135,143 @@ Aunque el tratamiento formal de estos métodos requiere notación de la teoría 
 
 
 \subsection{El problema de filtrado}
+
+El filtrado es considerado un problema inverso de estadística, donde la cantidad desconocida es una serie temporal que se observa a través de un conjunto de mediciones ruidosas.  
+
+El filtrado de partículas bayesiano es un método muy general y conceptualmente sencillo para estimar el estado del sistema de un proceso estocástico en el instante t, dadas las mediciones
+recibidas hasta el instante t. Los requisitos para el proceso estocástico son mínimos: que se pueda generar un gran número de trayectorias de muestra independientes a partir del proceso.
+Estas trayectorias de muestra se pueden obtener mediante simulación de Monte Carlo. Además, se requiere que las mediciones estén representadas por funciones de verosimilitud que sean condicionalmente independientes entre sí y que dependan únicamente del estado objetivo en el momento de la medición
+
+%Esto no estoy segura de dejarlo 
 Considera un proceso de Markov a tiempo discreto $\{X_n\}_{n \geq 0}$ con valores en un espacio de estados $\mathcal{X}$ tal que $$X_0 \sim \mu(x_0), \qquad X_n| (X_{n-1}=x_{n-1}) \sim f(x_n|x_{n-1})$$
 
-El proceso $\{X_n\}$ modela el estado del sistema a estudiar. De este se obtienen observaciones $\{Y_n\}_{n\geq 1}$ condicionalmente independientes dado el estado oculto en casa tiempo, esto es
+El proceso $\{X_n\}$ modela el estado del sistema a estudiar. De este se obtienen observaciones $\{Y_n\}_{n\geq 1}$ condicionalmente independientes dado el estado oculto en cada tiempo, esto es
 $$
 Y_n|(X_n=x_n) \sim g(y_n| x_{0:n}, y_{1:n-1}) = g(y_n|x_n)
 $$
 Es decir, dado el estado del fenómeno en el presente $X_n$, ni el pasado del proceso $X$ ni las observaciones anteriores añaden información a $Y_n.$\\
 
-
 El \textbf{\emph{problema de filtrado}} consiste en obtener la mejor aproximación a $X_{0:n}$ dado $Y_{1:n}.$
 
 \subsubsection{Filtro de Recursión Bayesiano}
 
+Si el proceso $\{X(t), \ t \geq 0\}$ es markoviano en el espacio de estados del objetivo y las funciones de verosimilitud de las mediciones son condicionalmente independientes, entonces podemos calcular la distribución a posteriori de manera recursiva.
+
+Sea
+\begin{equation}
+    q_0(s) = \Pr\{X(0) = s\} 
+\end{equation}
+y definamos la función de transición de Markov
+\begin{equation}
+    q_k(s_k|s_{k-1}) = \Pr\{X(t_k) = s_k | X(t_{k-1}) = s_{k-1}\} \quad \text{para } s_{k-1}, s_k \in S. 
+\end{equation}
+
+Podemos calcular la distribución a posteriori $p(t_K, \cdot | \mathbf{y}(K))$ recursivamente a partir de $p(t_{K-1}, \cdot | \mathbf{y}(K-1))$ de la siguiente manera. Calculamos la distribución actualizada por movimiento (predicha)
+\begin{equation*}
+    p^-(t_K, s_K | \mathbf{y}(K-1)) = \int q_K(s_K | s_{K-1}) \, p(t_{K-1}, s_{K-1} | \mathbf{y}(K-1)) \, ds_{K-1} \quad \text{para } s_K \in S.
+\end{equation*}
+
+Esta se convierte en la distribución a priori sobre $X(t_K)$ antes de incorporar la medición $Y_k = y_k$. Utilizando la recursión bayesiana obtenemos: 
+
+\begin{equation*}
+    p(t_K, s_K | \mathbf{y}(K)) = \frac{1}{C_K} L_K(y_K | s_K) \, p^-(t_K, s_K | \mathbf{y}(K-1)) \quad \text{para } s_K \in S 
+\end{equation*}
+donde la constante de normalización es
+\begin{equation*}
+    C_K = \int_S L_K(y_K | s_K) \, p^-(t_K, s_K | \mathbf{y}(K-1)) \, ds_K.
+\end{equation*}
+
+Enunciamos ahora la Recursión de Bayes-Markov para el seguimiento de un único objetivo.
+
+\begin{shaded}
+\noindent \textbf{Recursión de Bayes-Markov}
+
+\begin{equation}
+    \textit{Establecer la distribución inicial} \quad p(t_0, s | \mathbf{y}(0)) = q_0(s) \quad \text{para } s \in S 
+\end{equation}
+donde $t_0 = 0$; $\mathbf{y}(0) = \text{sin medición}$
+
+\medskip
+\noindent \textbf{Para } $k \geq 1$ \textbf{ y } $s \in S$,
+
+\medskip
+\noindent \textit{Realizar la actualización de movimiento (predicción)}
+\begin{equation}
+    p^-(t_k, s | \mathbf{y}(k-1)) = \int q_k(s | s_{k-1}) \, p(t_{k-1}, s_{k-1} | \mathbf{y}(k-1)) \, ds_{k-1} 
+\end{equation}
+
+\noindent \textit{Calcular la verosimilitud de la medición para } $Y_k = y_k$
+\begin{equation}
+    L_{Y_k}(y_k | s) = \Pr\{Y_k = y_k | X(t_k) = s\} 
+\end{equation}
+
+\noindent \textit{Realizar la actualización bayesiana}
+\begin{equation}
+    p(t_k, s | \mathbf{y}(k)) = \frac{1}{C_k} L_{Y_k}(y_k | s) \, p^-(t_k, s | \mathbf{y}(k-1)) 
+\end{equation}
+donde
+\begin{equation}
+    C_k = \int_S L_{Y_k}(y_k | s) \, p^-(t_k, s | \mathbf{y}(k-1)) \, ds. 
+\end{equation}
+\end{shaded}
+
+Hay que tener en cuenta que las integrales en esta recursión, solo pueden ser evaluadas explícitamente en casos especiales.
+
+Supongamos, que hemos recibido las mediciones $y_{1:k-1} = (y_1, \dots, y_{k-1})$ en los instantes $0 \le t_1 < \dots < t_{k-1}$ y que ahora recibimos una medición $Y_k = y_k$ en el instante $t_k > t_{k-1}$, con una función de verosimilitud $L_k$. En el filtro de partículas Bayes-Markov, utilizamos la función de transición $q_k$ para actualizar el estado de la $n$-ésima partícula, (reemplaza esas funciones continuas por un conjunto finito de $N$ muestras aleatorias o "partículas" para poder programarlo) hasta el instante $t_k$, realizando una extracción independiente a partir de la distribución $q_k(\cdot|x_n(t_{k-1}))$ para obtener $x_n(t_k)$, con $n = 1, \dots, N$. Este procedimiento nos permite generar las trayectorias de las partículas de forma incremental. A continuación, se lleva a cabo la actualización de la información calculando
+\begin{equation}
+	p(n|y_{1:k}) = \frac{L_k(y_k|x_n(t_k)) p(n|y_{1:k-1})}{\sum_{m=1}^N L_k(y_k|x_m(t_k)) p(m|y_{1:k-1})}, \quad
+	\text{para } n = 1, \dots, N
+\end{equation}
+
+de modo que 
+\begin{equation}
+	P_{t_k}^N(y_{1:k}) = \{(x_n(t_k), p(n|y_{1:k})), n = 1, \dots, N\}
+\end{equation}
+
+constituye la distribución a posteriori del estado del objetivo en el instante $t_k$. Esto da lugar a la recursión del filtro de partículas Bayes-Markov que se presenta a continuación.
 
 \begin{algorithm}[H]
-	\DontPrintSemicolon
-	\KwData{Input}
-	\KwResult{output}
-	
-	\caption{Filtro de Recursión Bayesiano\label{RB}}
+    \DontPrintSemicolon
+    \KwData{Número de partículas $N$, distribución inicial $q_0$, distribución de transición $q_k(\cdot|x_n(t_{k-1}))$, mediciones $Y_k = y_k$ para $k \geq 1$}
+    \KwResult{Distribución de estado de partículas a posteriori $P_N^{t_k}(\mathbf{y}_{1:k})$}
+    
+    \caption{Recursión del Filtro de Partículas de Bayes-Markov\label{FPBM}}
+    
+    \tcp{Muestrear la distribución inicial}
+    Establecer $p(n) = 1/N$ para $n = 1, \dots, N$\;
+    Sea $t_0 = 0$ y $q_0$ la distribución de probabilidad para $X(0)$. Realizar $N$ extracciones independientes:
+    $$
+        x_n(0) \sim q_0 \quad \text{para } n = 1, \dots, N 
+    $$
+    para obtener la distribución de estado de las partículas $\{(x_n(0), p(n)), n = 1, \dots, N\}$ en el tiempo $t_0 = 0$.\;
+    
+    \For{$k \geq 1$}{
+        \tcp{Realizar la actualización de movimiento}
+        Realizar extracciones independientes para obtener:
+        $$
+            x_n(t_k) \sim q_k(\cdot | x_n(t_{k-1})) \quad \text{para } n = 1, \dots, N 
+        $$
+        
+        \tcp{Calcular la verosimilitud de la medición para $Y_k = y_k$}
+        $$
+            L_k(y_k | x_n(t_k)) = \Pr\{Y_k = y_k | X(t_k) = x_n(t_k)\} \quad \text{para } n = 1, \dots, N 
+        $$
+        
+        \tcp{Realizar la actualización bayesiana}
+        $$
+            p(n | \mathbf{y}_{1:k}) = \frac{1}{C} L_k(y_k | x_n(t_k)) \, p(n | \mathbf{y}_{1:k-1}) 
+        $$
+        donde
+        $$
+            C = \sum_{m=1}^{N} L_k(y_k | x_m(t_k)) \, p(m | \mathbf{y}_{1:k-1}) 
+        $$
+        
+        \tcp{Distribución de estado de partículas a posteriori en el tiempo $t_k$}
+        $$
+            P_N^{t_k}(\mathbf{y}_{1:k}) = \{(x_n(t_k), p(n | \mathbf{y}_{1:k})), n = 1, \dots, N\} 
+        $$
+    }
 \end{algorithm}
-
 
 \subsubsection{Filtro de Recursión Muestreo por Importancia}
 Busca obtener una expresión de $\pi_n(x_{0:n}|y_{1:n})$ aprovechando la estimación previa de $\pi_{n-1}(x_{0:n-1}|y_{1:n-1}).$
@@ -177,7 +317,7 @@ donde $N$ es el número de partículas.\\
 
 El algoritmo resultante se muestra a continuación
 
-\begin{algorithm}[H]
+\begin{algorithm}
 	\DontPrintSemicolon
 	\KwData{Número de partículas (\bm{$N$}), observaciones (\bm{$y_{1:T}$})}
 	\KwResult{$(X_{0:T})_{i=1}^{N}$}
@@ -208,16 +348,16 @@ El algoritmo resultante se muestra a continuación
 
 
 
-\subsubsection{Filtro de partículas Bootstrap}
+\subsubsection{Filtro de partículas Bootsrap}
 
 
 
-\begin{algorithm}[H]
+\begin{algorithm}
 	\DontPrintSemicolon
 	\KwData{Input}
 	\KwResult{output}
 	
-	\caption{Filtro de partículas Bootstrap\label{IR}}
+	\caption{Filtro de partículas Bootsap\label{IR}}
 \end{algorithm}
 
 \subsection{Modelo de volatilidad estocástica}
@@ -225,6 +365,8 @@ El algoritmo resultante se muestra a continuación
 \subsection{Estimación de la verosimilitud}
 
 \section{Objetivos}
+
+
 
 \section{Métodos}
 
