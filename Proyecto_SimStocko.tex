@@ -407,13 +407,13 @@ En particular, la primera ecuación establece que los rendimientos siguen una di
 Para el modelo de volatilidad estocástica considerado, la ecuación de observación es:
 
 $$
-y_t=\beta\exp\left(\frac{h_t}{2}\right)\varepsilon_t,
+y_t=\beta\exp\left(\frac{h_t}{2}\right)\varepsilon_t
 $$
 
 con $\varepsilon_t\sim N(0,1)$. Por tanto, condicionalmente al estado latente $h_t$ y a los parámetros $\theta=(\sigma,\alpha,\beta)$, el rendimiento observado sigue una distribución normal con media cero y varianza $\beta^2e^{h_t}$:
 
 $$
-y_t\mid h_t,\theta\sim N\left(0,\beta^2e^{h_t}\right).
+y_t\mid h_t,\theta\sim N\left(0,\beta^2e^{h_t}\right)
 $$
 
 En consecuencia, la densidad de observación, denotada por $g(y_t\mid h_t,\theta)$, está dada por:
@@ -421,7 +421,7 @@ En consecuencia, la densidad de observación, denotada por $g(y_t\mid h_t,\theta
 $$
 g(y_t\mid h_t,\theta)=
 \frac{1}{\sqrt{2\pi\beta^2e^{h_t}}}
-\exp\left(-\frac{y_t^2}{2\beta^2e^{h_t}}\right).
+\exp\left(-\frac{y_t^2}{2\beta^2e^{h_t}}\right)
 $$
 
 Esta densidad corresponde a la verosimilitud de los datos condicional en el estado latente y los parámetros. Asimismo, las densidades secuenciales $g(y_t\mid h_t,\theta)$ permiten estimar la densidad posterior mediante un estimador Monte Carlo secuencial.
@@ -432,13 +432,13 @@ Esta densidad corresponde a la verosimilitud de los datos condicional en el esta
 La evolución de la log-volatilidad latente se describe mediante un proceso autorregresivo de primer orden. Condicionalmente al estado anterior y a los parámetros $\theta=(\sigma,\alpha,\beta)$, la ecuación de transición está dada por:
 
 $$
-h_t=\alpha h_{t-1}+\sigma\eta_t,
+h_t=\alpha h_{t-1}+\sigma\eta_t
 $$
 
 con $\eta_t\sim N(0,1)$. Por tanto, la distribución de transición del estado latente es:
 
 $$
-h_t\mid h_{t-1},\theta\sim N\left(\alpha h_{t-1},\sigma^2\right).
+h_t\mid h_{t-1},\theta\sim N\left(\alpha h_{t-1},\sigma^2\right)
 $$
 
 En consecuencia, la densidad de transición, denotada por $f(h_t\mid h_{t-1},\theta)$, está dada por:
@@ -446,7 +446,7 @@ En consecuencia, la densidad de transición, denotada por $f(h_t\mid h_{t-1},\th
 $$
 f(h_t\mid h_{t-1},\theta)=
 \frac{1}{\sqrt{2\pi\sigma^2}}
-\exp\left(-\frac{\left(h_t-\alpha h_{t-1}\right)^2}{2\sigma^2}\right).
+\exp\left(-\frac{\left(h_t-\alpha h_{t-1}\right)^2}{2\sigma^2}\right)
 $$
 
 En particular, la media condicional de $h_t$ es $\alpha h_{t-1}$ y su varianza condicional es $\sigma^2$. Así, el parámetro $\alpha$ determina la persistencia de la volatilidad, mientras que $\sigma$ determina la variabilidad de la evolución del estado latente.
@@ -456,7 +456,7 @@ En particular, la media condicional de $h_t$ es $\alpha h_{t-1}$ y su varianza c
 Para el proceso latente se considera una distribución inicial normal dada por:
 
 $$
-h_1\sim N\left(0,\frac{\sigma^2}{1-\alpha^2}\right).
+h_1\sim N\left(0,\frac{\sigma^2}{1-\alpha^2}\right)
 $$
 
 Donde:
@@ -467,15 +467,33 @@ Donde:
 \end{itemize}
 
 Asimismo, se considera la condición
-
-$$
+$
 |\alpha|<1,
-$$
-
+$
 la cual permite que el proceso sea estacionario. Bajo esta condición, la distribución normal de media cero y varianza $\sigma^2/(1-\alpha^2)$ corresponde a la distribución invariante del proceso latente. Por tanto, la varianza no condicionada de la log-volatilidad depende de la variabilidad $\sigma^2$ y de la persistencia $\alpha$.
 
 \subsubsection{Filtro de partículas para MVE}
+Usando el trabajo de \cite{hinojosa_filtro}, para poder trabajar con MVE necesitamos conocer el vector de parámetros $\theta = (\sigma, \alpha, \beta)$ y el vector de volatilidades latentes $\{X_i\}_{i=1}^T$, con lo cual:
+$$
+p(\theta, X|y) \propto g(Y|\theta, X)f(X|\theta)\pi(\theta)
+$$
+Y si bien, podemos calcular esto usando un algoritmo MCMC, lo cierto es que en dimensiones grandes esto se traduciría en un costo computacional muy elevado, además de que la calidad de la estimación no sería ortodoxa. De este modo, debido a la naturaleza secuencial de los rendimientos, usar un filtro de partículas para ello resulta más natural.
 
+En particular, si se considera $\theta$ como dado, basta con encontrar la función de verosimilitud $g(y\mid\theta,X)$. La distribución predictiva de una observación está dada por:
+
+$$
+p(y_t\mid y_{1:t-1},\theta)=
+\int p(y_t\mid X_t,\theta)\,p(X_t\mid y_{1:t-1},\theta)\,dX_t
+$$
+
+Asimismo, usando el teorema de Bayes, la distribución posterior del vector de volatilidades latentes puede escribirse como:
+
+$$
+p(X\mid y_{1:T},\theta)=
+\frac{p(X,y_{1:T}\mid\theta)}{p(y_{1:T}\mid\theta)}
+$$
+
+Por tanto, la densidad posterior puede estimarse mediante las densidades secuenciales $g(y_t\mid X_t,\theta)$. Esto justifica el uso de un estimador Monte Carlo secuencial y, en consecuencia, de un filtro de partículas.
 
 \subsection{Estimación de la verosimilitud}
 
