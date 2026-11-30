@@ -374,43 +374,108 @@ Asimismo, cabe destacar que, según \cite{hinojosa_filtro}, los MVE presentan ci
 \end{itemize}
 
 \subsubsection{Definición del modelo de volatilidad estocástica}
-Una alternativa para modelar el comportamiento de la volatilidad financiera consiste en considerar que esta evoluciona de acuerdo con un proceso estocástico no observable. Bajo este enfoque y segun \cite{perez2016introduccion}, los rendimientos financieros dependen de una variable latente que determina su varianza condicional y cuya dinámica se encuentra gobernada por un proceso aleatorio. De esta manera, se introduce el modelo de volatilidad estocástica, cuya formulación básica está dada por:
 
+Una alternativa para modelar el comportamiento de la volatilidad financiera consiste en considerar que esta evoluciona de acuerdo con un proceso estocástico no observable. Bajo este enfoque, basándonos en el trabajo de \cite{hinojosa_filtro}, los rendimientos financieros dependen de una variable latente que determina su varianza condicional y cuya dinámica se encuentra gobernada por un proceso aleatorio. De esta manera, se introduce el modelo de volatilidad estocástica, cuya formulación básica está dada por:
 $$
-y_t = \exp\left(\frac{h_t}{2}\right)\varepsilon_t\\
+y_t = \beta\exp\left(\frac{h_t}{2}\right)\varepsilon_t\\
 $$
 $$
-h_t = \mu+\phi(h_{t-1}-\mu)+\sigma_\eta\eta_t
+h_t = \alpha h_{t-1}+\sigma\eta_t
 $$
 
 Donde:
 \begin{itemize}
 	\item $y_t$: rendimiento financiero observado en el instante $t$.
-	\item $h_t$: logaritmo de la varianza condicional de los rendimientos, por lo que constituye la variable latente del modelo.
+	\item $h_t$: log-volatilidad latente del modelo.
 	\item $\varepsilon_t$: perturbación aleatoria asociada a la ecuación de observación.
 	\item $\eta_t$: perturbación aleatoria que interviene en la evolución del proceso latente.
-	\item $\mu$: media de largo plazo del proceso latente.
-	\item $\phi$: parámetro de persistencia de la volatilidad.
-	\item $\sigma_\eta$: desviación estándar de las innovaciones del proceso latente.
+	\item $\beta$: constante de ajuste que puede interpretarse como la volatilidad modal instantánea.
+	\item $\alpha$: parámetro de persistencia de la volatilidad.
+	\item $\sigma$: desviación estándar de la volatilidad.
 \end{itemize}
 
-Ahora bien, se supone que los términos de perturbación son independientes entre sí y satisfacen que:
+Ahora bien, los términos de perturbación satisfacen que:
 
 $$
-\varepsilon_t,\eta_t\overset{iid}{\sim}N(0,1)
+\varepsilon_t,\eta_t\sim N(0,1)
 $$
 
-Asimismo, se consideran las condiciones $|\phi|<1$ y $\sigma_\eta>0$, de modo que el proceso latente sea estacionario.
+En particular, la primera ecuación establece que los rendimientos siguen una distribución normal de media cero y varianza $\beta^2e^{h_t}$, la cual cambia a lo largo del tiempo conforme evoluciona el estado latente. Por su parte, la segunda ecuación describe dicha evolución mediante un proceso autorregresivo de primer orden. Así, la volatilidad no se determina directamente a partir de los rendimientos pasados, sino que depende de una variable aleatoria no observable que introduce variabilidad en la dispersión de las observaciones.
 
-En particular, la primera ecuación establece que los rendimientos siguen una distribución normal de media cero y varianza $e^{h_t}$, la cual cambia a lo largo del tiempo conforme evoluciona el estado latente. Por su parte, la segunda ecuación describe dicha evolución mediante un proceso autorregresivo de primer orden alrededor de su media de largo plazo. Así, la volatilidad no se determina directamente a partir de los rendimientos pasados, sino que depende de una variable aleatoria no observable que introduce variabilidad en la dispersión de las observaciones.
 
 \subsubsection{Densidad de observación}
+Para el modelo de volatilidad estocástica considerado, la ecuación de observación es:
+
+$$
+y_t=\beta\exp\left(\frac{h_t}{2}\right)\varepsilon_t,
+$$
+
+con $\varepsilon_t\sim N(0,1)$. Por tanto, condicionalmente al estado latente $h_t$ y a los parámetros $\theta=(\sigma,\alpha,\beta)$, el rendimiento observado sigue una distribución normal con media cero y varianza $\beta^2e^{h_t}$:
+
+$$
+y_t\mid h_t,\theta\sim N\left(0,\beta^2e^{h_t}\right).
+$$
+
+En consecuencia, la densidad de observación, denotada por $g(y_t\mid h_t,\theta)$, está dada por:
+
+$$
+g(y_t\mid h_t,\theta)=
+\frac{1}{\sqrt{2\pi\beta^2e^{h_t}}}
+\exp\left(-\frac{y_t^2}{2\beta^2e^{h_t}}\right).
+$$
+
+Esta densidad corresponde a la verosimilitud de los datos condicional en el estado latente y los parámetros. Asimismo, las densidades secuenciales $g(y_t\mid h_t,\theta)$ permiten estimar la densidad posterior mediante un estimador Monte Carlo secuencial.
+
 
 \subsubsection{Densidad de transición}
 
+La evolución de la log-volatilidad latente se describe mediante un proceso autorregresivo de primer orden. Condicionalmente al estado anterior y a los parámetros $\theta=(\sigma,\alpha,\beta)$, la ecuación de transición está dada por:
+
+$$
+h_t=\alpha h_{t-1}+\sigma\eta_t,
+$$
+
+con $\eta_t\sim N(0,1)$. Por tanto, la distribución de transición del estado latente es:
+
+$$
+h_t\mid h_{t-1},\theta\sim N\left(\alpha h_{t-1},\sigma^2\right).
+$$
+
+En consecuencia, la densidad de transición, denotada por $f(h_t\mid h_{t-1},\theta)$, está dada por:
+
+$$
+f(h_t\mid h_{t-1},\theta)=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(-\frac{\left(h_t-\alpha h_{t-1}\right)^2}{2\sigma^2}\right).
+$$
+
+En particular, la media condicional de $h_t$ es $\alpha h_{t-1}$ y su varianza condicional es $\sigma^2$. Así, el parámetro $\alpha$ determina la persistencia de la volatilidad, mientras que $\sigma$ determina la variabilidad de la evolución del estado latente.
+
 \subsubsection{Distribución invariante del proceso latente}
 
-\subsubsection{Representación como modelo de espacio de estados}
+Para el proceso latente se considera una distribución inicial normal dada por:
+
+$$
+h_1\sim N\left(0,\frac{\sigma^2}{1-\alpha^2}\right).
+$$
+
+Donde:
+\begin{itemize}
+	\item $h_1$: log-volatilidad latente inicial.
+	\item $\alpha$: parámetro de persistencia de la volatilidad.
+	\item $\sigma$: desviación estándar de la volatilidad.
+\end{itemize}
+
+Asimismo, se considera la condición
+
+$$
+|\alpha|<1,
+$$
+
+la cual permite que el proceso sea estacionario. Bajo esta condición, la distribución normal de media cero y varianza $\sigma^2/(1-\alpha^2)$ corresponde a la distribución invariante del proceso latente. Por tanto, la varianza no condicionada de la log-volatilidad depende de la variabilidad $\sigma^2$ y de la persistencia $\alpha$.
+
+\subsubsection{Filtro de partículas para MVE}
+
 
 \subsection{Estimación de la verosimilitud}
 
