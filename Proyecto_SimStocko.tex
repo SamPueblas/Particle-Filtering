@@ -498,7 +498,21 @@ Por tanto, la densidad posterior puede estimarse mediante las densidades secuenc
 \subsection{Estimación de la verosimilitud}
 
 \section{Objetivos}
+\subsubsection*{Objetivo general}
+Estudiar e implementar el filtro de partículas para la estimación de parámetros y la inferencia del proceso latente en modelos de volatilidad estocástica, mediante el desarrollo de sus fundamentos teóricos, la experimentación con datos simulados y su aplicación a series de rendimientos financieros reales.
 
+\subsubsection*{Objetivos particulares}
+\begin{itemize}
+    \item Describir los fundamentos teóricos del filtrado bayesiano recursivo, el muestreo por importancia secuencial y el filtro de partículas bootstrap.
+
+    \item Formular el modelo de volatilidad estocástica, obteniendo las densidades de transición y observación, así como la distribución invariante del proceso latente.
+
+    \item Implementar el filtro de partículas bootstrap y aplicarlo a trayectorias simuladas del modelo con parámetros conocidos, analizando el efecto del número de partículas en la precisión de las estimaciones y el tamaño efectivo de muestra (ESS).
+
+    \item Utilizar el filtro de partículas para aproximar la función de verosimilitud y estimar los parámetros del modelo a partir de datos simulados, comparando las estimaciones obtenidas con los valores utilizados en la simulación.
+
+    \item Aplicar el modelo y el procedimiento de estimación a una serie de rendimientos financieros reales, con el propósito de estimar sus parámetros y reconstruir la evolución del proceso latente de volatilidad.
+\end{itemize}
 
 
 \section{Métodos}
