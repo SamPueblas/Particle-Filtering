@@ -124,7 +124,7 @@ Donde $w_i = w(X^{(i)})$ son llamados los \textbf{\emph{pesos de importancia}}.
 
 
 
-\subsubsection{Métodos Monte Carlo Secuenciales}
+\subsubsection{Métodos Monte Carlo Secuenciales}\label{subsubsec: MCSeq}
 Los métodos Moneta Carlo Secuenciales (SMC) son una clase de métodos Monte Carlo que muestrean secuencialmente de una sucesión de densidades de probabilidad $\{\pi_n(x_{1:n})\}$ de dimensión creciente \cite{doucet2009tutorial} en el espacio de estados producto $\mathcal{X}^n$. Esto los hace un marco adecuado para el estudio de problemas de filtrado (\textit{filtering}) y de suavizamiento (\textit{smoothering}). En particular, el filtro de recursión bayesiano, de muestreo por importancia y el filtro de partículas \textit{bootstrap} pertenecen a esta categoría.
 
 
@@ -274,7 +274,7 @@ constituye la distribución a posteriori del estado del objetivo en el instante 
 \end{algorithm}
 
 \subsubsection{Filtro de Recursión Muestreo por Importancia}
-Busca obtener una expresión de $\pi_n(x_{0:n}|y_{1:n})$ aprovechando la estimación previa de $\pi_{n-1}(x_{0:n-1}|y_{1:n-1}).$
+Busca obtener una expresión de $\pi_n(x_{0:n}|y_{1:n})$ aprovechando la estimación previa de $\pi_{n-1}(x_{0:n-1}|y_{1:n-1})$ (ver sección \ref{subsubsec: MCSeq}).
 
 
 Su deducción parte del desarrollo de la distribución objetivo $\pi_n$ al tiempo $n$ mostrado a continuación:
