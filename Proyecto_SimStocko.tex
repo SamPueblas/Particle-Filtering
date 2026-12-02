@@ -334,7 +334,7 @@ El algoritmo resultante se muestra a continuación
 	$
 	\hat{w}_n^{(i)} \longleftarrow \hat{w}_{n-1}^{(i)} \frac{g(y_n|X_n^{(i)})f(X_n^{(i)}|X_{n-1}^{(i)})}{q_n(X_n^{(i)}|X_{n-1}^{(i)},y_n)},\ \ i=1,...,N$ \Com*{no normalizados}
 	$s_n \longleftarrow \sum_{i=1}^{N} \hat{w}_n^{(i)}$\;
-	$w_n^{(i)}\longleftarrow w_{n}^{(i)}/s_n, \hspace{2.94cm} i=1,...,N$ \Com*{normalizados}
+	$w_n^{(i)}\longleftarrow \hat{w}_{n}^{(i)}/s_n, \hspace{2.94cm} i=1,...,N$ \Com*{normalizados}
 	}
 	
 	A tiempo $n$: $\hat{p}(x_{0:T}|y_{1:T}) = \sum\limits_{i=1}^{N}w_n^{i} \delta_{X_{0:n}^{(i)}}(x_{1:n})$ 
@@ -342,11 +342,56 @@ El algoritmo resultante se muestra a continuación
 	
 	
 	\caption{Filtro de Recursión Muestreo por Importancia\label{SI}}
+\end{algorithm}\vspace{0.6cm}
+
+
+Sin embargo, uno de los problemas de este algoritmo es la degeneración (\cite{dhayalkar2025particlefiltersimplestepbystep, chopin2020SMC}). Esto ocurre cuando los pesos de las partículas se reducen hasta hacerse despreciables, perdiéndose la eficiencia de los filtros de partículas. Para evitarlo, se añade un paso adicional al filtro: \emph{el remuestreo.}
+
+
+
+El paso de \emph{remuestreo} consiste en remplazar las partículas con peso desigual por partículas con peso uniforme desechando las partículas con pesos pequeños. Para ello se toman $N$ muestras con remplazo de las partículas en cada tiempo, o equivalentemente, se toman muestras $I_n^{(i)}$ de los índices correspondientes a las partículas a tiempo $n$ de forma tal que $I_n^{(1:N)} = (I_n^{(1)}, ..., I_n^{(N)})$ siga una distribución multinomial con parámetros $(N, w_n^{(1:n)})$
+
+Aunque existen una gran cantidad de métodos de remuestreo, en base a lo expuesto por \cite{doucet2009tutorial} los más populares son:
+\begin{description}
+	\item[Remuestreo Sistemático:] Simular $U_1 \sim \mathcal{U}[0, \frac{1}{N}]$, definir $U_i = U_1 + \frac{i-1}{N}$ para $i=2,...,N$ y hacer $I_n^{(i)} = |\{U_j: \sum_{k=1}^{i-1} w_n^{(i)} \leq U_j \leq \sum_{k=1}^{i} w_n^{(i)}\}|.$
+	
+	\item[Remuestreo Residual:] Definir $\widetilde{I}_n^{(i)} = \lfloor N w_n^{(i)} \rfloor$, muestrear $\overline{I}_n^{(1:N)}$ de una multinomial de parámetros $\left(N-\sum_{i=1}^{N} \overline{I_n^{(i)}}, \overline{w}_n^{(1:N)}\right)$ donde $\overline{w}_n^{(i)} \propto w_n^{(i)} - N^{-1}\widetilde{I}_n^{(i)}$ y luego hacer $I_n^{(i)} = \widetilde{I}_n^{(i)} + \overline{I}_n^{(i)}$. Esto está muy relacionado con dividir la función de distribución empírica (CDF) en $N$ componentes y luego muestrear una vez de cada uno de esos componentes.
+	
+	\item[Remuestreo Multinomial:] Muestrear $I_n^{(1:N)}$ de una multinomial de parámetros $\left(N, w_n^{(1:N)}\right)$.
+\end{description}
+
+
+
+
+
+
+
+\begin{algorithm}[H]
+	\DontPrintSemicolon
+	\KwData{Número de partículas (\bm{$N$}), observaciones (\bm{$y_{1:T}$})}
+	\KwResult{$(X_{0:T}^{(i)})_{i=1}^{N}$}
+	
+	$n\longleftarrow 0$\;
+	\nlset{$n=0$} Hacer $N$ muestras $X_0^{(i)}\sim q(x_0)$\;
+	$w_0^{(i)} \longleftarrow \frac{1}{N}$ \Com*{pesos uniformes}
+	
+	\nlset{$n\geq 1$}
+	\For{$n\in\{1,...,T\}$}{
+		Simular $X_n^{(i)}\sim q(X_n|X_{n-1}^{(i)}, y_{1:n}), \qquad i=1,...,N$\;
+		$X_{0:n}^{(i)} \longleftarrow (X_{0:n-1}^{(i)}, X_n^{(i)}), \hspace{2cm} i = 1,...,N$\;
+		$
+		\hat{w}_n^{(i)} \longleftarrow \hat{w}_{n-1}^{(i)} \frac{g(y_n|X_n^{(i)})f(X_n^{(i)}|X_{n-1}^{(i)})}{q_n(X_n^{(i)}|X_{n-1}^{(i)},y_n)},\ \ i=1,...,N$ \Com*{no normalizados}
+		$s_n \longleftarrow \sum_{i=1}^{N} \hat{w}_n^{(i)}$\;
+		$w_n^{(i)}\longleftarrow \hat{w}_n^{(i)}/s_n, \hspace{2.94cm} i=1,...,N$ \Com*{normalizados}
+		\nlset{remuestreo} Remuestrear $N$ índices $a^{(i)}$ de acuerdo con los pesos $w_n^{(1)},...,w_n^{(N)}$\;
+		$X_{0:n}^{(i)} \longleftarrow X_{0:n}^{(a^{(i)})}, \qquad \qquad \quad i=1,...,N$ \Com*{replicar trayectorias}
+		 $w_n^{(i)} \longleftarrow \frac{1}{N}, \hspace{3.4cm} i=1,...,N$ \Com*{pesos uniformes}
+	}
+	
+	A tiempo $n$: $\hat{p}(x_{0:T}|y_{1:T}) = \sum\limits_{i=1}^{N}w_n^{(i)} \delta_{X_{0:n}^{(i)}}(x_{1:n})$ 
+	
+	\caption{Filtro de Recursión Muestreo por Importancia con Remuestreo\label{SIR}}
 \end{algorithm}
-
-
-
-
 
 \subsubsection{Filtro de partículas Bootstrap}
 
