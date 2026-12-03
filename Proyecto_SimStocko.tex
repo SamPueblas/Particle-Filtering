@@ -391,7 +391,23 @@ Aunque existen una gran cantidad de métodos de remuestreo, en base a lo expuest
 	A tiempo $n$: $\hat{p}(x_{0:T}|y_{1:T}) = \sum\limits_{i=1}^{N}w_n^{(i)} \delta_{X_{0:n}^{(i)}}(x_{1:n})$ 
 	
 	\caption{Filtro de Recursión Muestreo por Importancia con Remuestreo\label{SIR}}
-\end{algorithm}
+\end{algorithm}\vspace{0.6cm}
+
+
+Los métodos de remuestreo incrementan la varianza de la estimación aunque son imprescindibles cuando no hay degeneración o esta es muy pequeña, es decir, cuando todos los pesos de todas las partículas son similares. (\cite{doucet2009tutorial}). Por ello es preferible no utilizarlos si no es necesario. 
+
+
+Para determinar si es adecuado el remuestreo es necesario introducir una forma de medir la degeneración de los pesos:el \emph{tamaño de muestra efectiva} ($ESS$ por sus siglas en inglés) dado por.
+
+\[
+	ESS = \frac{1}{\sum_{i=1}^{N}w_n^{(i)}}.
+\]
+
+
+
+El $ESS$ toma valores entre 1 y $N$, y se hace el remuestreo si $ESS$ es menor a un umbral $N_T$ típicamente $N_T=N/2.$
+
+
 
 \subsubsection{Filtro de partículas Bootstrap}
 
