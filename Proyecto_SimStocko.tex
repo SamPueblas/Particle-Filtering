@@ -410,13 +410,27 @@ El $ESS$ toma valores entre 1 y $N$, y se hace el remuestreo si $ESS$ es menor a
 
 
 \subsubsection{Filtro de partículas Bootstrap}
+La incorporación de una etapa de remuestreo al algoritmo de muestreo por importancia secuencial da lugar al muestreo por importancia secuencial con remuestreo (SIR, por sus siglas en inglés) (Gordon et al., 1993; Kitagawa, 1996; Doucet et al., 2001; Ristic et al., 2004; Chopin y Papaspiliopoulos, 2020), que es el algoritmo al que habitualmente se denomina filtro de partículas. En el SIR, el remuestreo no suele realizarse en cada paso temporal, sino únicamente cuando resulta realmente necesario (\cite{sarkka2023bayesian}).
+
+El filtro bootstrap (Gordon et al., 1993) es una variante del método SIR en la que el modelo dinámico $p(x_k | x_{k-1})$ se utiliza como distribución de importancia. Esto facilita enormemente la implementación del algoritmo; sin embargo, debido a la ineficiencia de dicha distribución de importancia, puede ser necesario un número muy elevado de muestras de Monte Carlo para obtener resultados de estimación precisos. En el filtro bootstrap, el remuestreo se realiza, por lo general, en cada paso temporal (\cite{sarkka2023bayesian}).
+
+
 
 \begin{algorithm}[h]
 	\DontPrintSemicolon
-	\KwData{Input}
-	\KwResult{output}
+	\KwData{Conjunto de muestras $\{x_{k-1}^{(i)} : i = 1, \dots, N\}$, modelo dinámico $p(x_k \mid x_{k-1})$, modelo de observación $p(y_k \mid x_k)$ y observación $y_k$.}
+	\KwResult{Nuevo conjunto de muestras remuestreadas $\{x_k^{(i)} : i = 1, \dots, N\}$.}
 	
-	\caption{Filtro de partículas Bootstrap\label{IR}}
+	\BlankLine
+	Extraer un nuevo punto $x_k^{(i)}$ para cada punto del conjunto de muestras $\{x_{k-1}^{(i)} : i = 1, \dots, N\}$ a partir del modelo dinámico:
+	$$x_k^{(i)} \sim p(x_k \mid x_{k-1}^{(i)}), \quad i = 1, \dots, N \quad \text{(11.38)}$$
+	
+	Calcular los pesos:
+	$$w_k^{(i)} \propto p(y_k \mid x_k^{(i)}), \quad i = 1, \dots, N \quad \text{(11.39)}$$
+	y normalizarlos para que sumen la unidad\;
+	
+	Realizar un remuestreo\;
+	\caption{Filtro Bootstrap}
 \end{algorithm}
 
 
