@@ -589,6 +589,55 @@ Estudiar e implementar el filtro de partículas para la estimación de parámetr
 \section{Métodos}
 
 \section{Resultados}
+Al conocer los parámetros verdaderos del modelo, se contrastaron con las estimaciones obtenidas por los distintos filtros, permitiendo analizar el desempeño de cada uno de ellos, lo que podemos observar en la Figura. 1:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.90\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
+    \caption{Comparación de los filtros de partículas en la estimación de la volatilidad latente para datos simulados.}
+\end{figure}
+
+El primer aspecto a destacar es que, si bien todos los filtros presentaron un comportamiento adecuado, el filtro de importancia sin remuestreo fue el que mostró las mayores discrepancias entre los parámetros reales y sus respectivas estimaciones. Por otro lado, los filtros de importancia con muestreo sistemático, residual y multinomial presentaron resultados similares entre sí, reflejando un desempeño notable.
+
+Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{y} \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro, a partir de esto podemos afirmar las estimaciones recuperan razonablemente los parámetros originales, aunque existen diferencias entre los valores estimados y los verdaderos.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/cadenaThetaSim.png}
+    \caption{Evolución de las cadenas MCMC y distribución posterior de los parámetros del modelo para datos simulados.}
+\end{figure}
+
+Posteriormente, al comparar el estado latente simulado con su estimación obtenida mediante el filtro de partículas, utilizando los parámetros estimados previamente con Metropolis-Hastings, podemos observar que el filtro conserva la capacidad de reconstruir la dinámica general del estado latente. Esto podemos apreciarlo en la figura 3.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
+    \caption{Estimación de la volatilidad latente mediante el filtro de partículas utilizando parámetros estimados.}
+\end{figure}
+
+Por otro lado, al graficar la evolución temporal del ESS en la Figura. 4, podemos observar que el ESS disminuye conforme el tiempo avanza para todos los números de partículas. Cabe destacar que los más grandes comienzan con valores de ESS más elevados y mantienen valores positivos durante más tiempo. Sin embargo, alrededor de los tiempos 50–100, prácticamente todas las curvas se aproximan a cero.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/ESS.png}
+    \caption{Evolución temporal del ESS para distintos números de partículas.}
+\end{figure}
+
+Todo esto se  puede apreciar de mejor manera en las Figuras. 5, 6 y 7. En la primera de ellas se muestra el RMSE para cada número de partículas, aunque los resultados no muestral alguna tendencia estrictamente decreciente. Ahora bien, al realizar 50 ejecuciones y promediar el RMSE de estas los resultados fueron contundentes, pues este disminuye de forma drástica conforme el número de partículas aumenta, lo que muestra una mejora en la precisión promedio de la estimación, lo que se puede apreciar en la Figura. 6.
+
+Asimismo, al calcular el ESS relativo promedio y visualizarlo en la Figura. 7, podemos observar que este mantiene el mismo comportamiento que el del RMSE promedio, donde disminuye a medida que el número de partículas aumenta.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/RMSE.png}
+    \caption{RMSE de la estimación de la volatilidad latente en función del número de partículas.}
+\end{figure}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/RMSE_promedio.png}
+    \caption{Variabilidad del RMSE y del tamaño efectivo de muestra relativo para distintos números de partículas.}
+\end{figure}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/ESS relativo.png}
+    \caption{ESS relativo promedio en función del número de partículas.}
+\end{figure}
+
 
 \section{Discusión}
 
