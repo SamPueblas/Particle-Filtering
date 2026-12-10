@@ -592,10 +592,10 @@ Estudiar e implementar el filtro de partículas para la estimación de parámetr
 Al conocer los parámetros verdaderos del modelo, se contrastaron con las estimaciones obtenidas por los distintos filtros, permitiendo analizar el desempeño de cada uno de ellos, lo que podemos observar en la Figura. 1:
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=0.90\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
+    \includegraphics[width=0.7\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
     \caption{Comparación de los filtros de partículas en la estimación de la volatilidad latente para datos simulados.}
 \end{figure}
-
+\newline
 El primer aspecto a destacar es que, si bien todos los filtros presentaron un comportamiento adecuado, el filtro de importancia sin remuestreo fue el que mostró las mayores discrepancias entre los parámetros reales y sus respectivas estimaciones. Por otro lado, los filtros de importancia con muestreo sistemático, residual y multinomial presentaron resultados similares entre sí, reflejando un desempeño notable.
 
 Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{y} \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro, a partir de esto podemos afirmar las estimaciones recuperan razonablemente los parámetros originales, aunque existen diferencias entre los valores estimados y los verdaderos.
@@ -608,7 +608,7 @@ Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropoli
 Posteriormente, al comparar el estado latente simulado con su estimación obtenida mediante el filtro de partículas, utilizando los parámetros estimados previamente con Metropolis-Hastings, podemos observar que el filtro conserva la capacidad de reconstruir la dinámica general del estado latente. Esto podemos apreciarlo en la figura 3.
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=0.82\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
+    \includegraphics[width=0.82\linewidth]{codes/plot/filtroSimuladoThetaUnknow.png}
     \caption{Estimación de la volatilidad latente mediante el filtro de partículas utilizando parámetros estimados.}
 \end{figure}
 
