@@ -10,6 +10,7 @@
 % Imágenes y subfiguras
 \usepackage{graphicx}
 \usepackage{subcaption}
+\usepackage{float}
 
 % Colores y recuadros
 \usepackage{xcolor}
@@ -645,30 +646,45 @@ Estudiar e implementar el filtro de partículas para la estimación de parámetr
 
 \section{Resultados}
 Al conocer los parámetros verdaderos del modelo, se contrastaron con las estimaciones obtenidas por los distintos filtros, permitiendo analizar el desempeño de cada uno de ellos, lo que podemos observar en la Figura. 1:
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.7\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
     \caption{Comparación de los filtros de partículas en la estimación de la volatilidad latente para datos simulados.}
 \end{figure}
-\newline
+
 El primer aspecto a destacar es que, si bien todos los filtros presentaron un comportamiento adecuado, el filtro de importancia sin remuestreo fue el que mostró las mayores discrepancias entre los parámetros reales y sus respectivas estimaciones. Por otro lado, los filtros de importancia con muestreo sistemático, residual y multinomial presentaron resultados similares entre sí, reflejando un desempeño notable.
 
-Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{ y } \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro. A partir de esto podemos afirmar que las estimaciones recuperan razonablemente los parámetros originales, aunque existen diferencias entre los valores estimados y los verdaderos.
-\begin{figure}[h!]
+Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{ y } \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro. A partir de esto podemos afirmar que las estimaciones recuperan razonablemente los parámetros originales, aunque existen diferencias entre los valores estimados y los verdaderos, sobre todo en la estimación de $\sigma$, lo que podemos observar en la siguiente tabla de resultados:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{| l | c | c | c |}
+        \hline
+        \textbf{Parámetro} & \textbf{Valor real} & \textbf{Valor estimado} & \textbf{Diferencia}\\
+        \hline
+        $\beta$ & 1.000 & 0.954 & -0.046 \\
+        $\alpha$ & 0.700 & 0.750 & +0.050 \\
+        $\sigma$ & 1.200 & 1.029 & -0.171 \\
+        \hline
+    \end{tabular}
+    \caption{Comparación de los parámetros estimados respecto a los originales.}
+    \label{tab:parametros_modelo_cdmx}
+\end{table}
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/cadenaThetaSim.png}
     \caption{Evolución de las cadenas MCMC y distribución posterior de los parámetros del modelo para datos simulados.}
 \end{figure}
 
 Posteriormente, al comparar el estado latente simulado con su estimación obtenida mediante el filtro de partículas, utilizando los parámetros estimados previamente con Metropolis-Hastings, podemos observar que el filtro conserva la capacidad de reconstruir la dinámica general del estado latente. Esto podemos apreciarlo en la figura 3.
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/filtroSimuladoThetaUnknow.png}
     \caption{Estimación de la volatilidad latente mediante el filtro de partículas utilizando parámetros estimados.}
 \end{figure}
 
 Por otro lado, al graficar la evolución temporal del ESS en la Figura. 4, podemos observar que el ESS disminuye conforme el tiempo avanza para todos los números de partículas. Cabe destacar que los más grandes comienzan con valores de ESS más elevados y mantienen valores positivos durante más tiempo. Sin embargo, alrededor de los tiempos 50–100, prácticamente todas las curvas se aproximan a cero.
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/ESS.png}
     \caption{Evolución temporal del ESS para distintos números de partículas.}
@@ -677,20 +693,83 @@ Por otro lado, al graficar la evolución temporal del ESS en la Figura. 4, podem
 Todo esto se  puede apreciar de mejor manera en las Figuras. 5, 6 y 7. En la primera de ellas se muestra el RMSE para cada número de partículas, aunque los resultados no muestral alguna tendencia estrictamente decreciente. Ahora bien, al realizar 50 ejecuciones y promediar el RMSE de estas los resultados fueron contundentes, pues este disminuye de forma drástica conforme el número de partículas aumenta, lo que muestra una mejora en la precisión promedio de la estimación, lo que se puede apreciar en la Figura. 6.
 
 Asimismo, al calcular el ESS relativo promedio y visualizarlo en la Figura. 7, podemos observar que este mantiene el mismo comportamiento que el del RMSE promedio, donde disminuye a medida que el número de partículas aumenta.
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/RMSE.png}
     \caption{RMSE de la estimación de la volatilidad latente en función del número de partículas.}
 \end{figure}
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/RMSE_promedio.png}
     \caption{Variabilidad del RMSE y del tamaño efectivo de muestra relativo para distintos números de partículas.}
 \end{figure}
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/ESS relativo.png}
     \caption{ESS relativo promedio en función del número de partículas.}
+\end{figure}
+
+Ahora bien, al aplicar los métodos a datos financieros reales no conocemos la trayectoria verdadera de la volatilidad latente, por lo que no podemos calcular directamente el error de estimación como hicimos con los datos simulados. Aún así, los parámetros estimados con cadenas MCMC para BMV fueron:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{| l | c | c | c |}
+        \hline
+        \textbf{Parámetro} & \textbf{Valor estimado}\\
+        \hline
+        $\beta$ & 1.219 \\
+        $\alpha$ & 0.346 \\
+        $\sigma$ & 0.768 \\
+        \hline
+    \end{tabular}
+    \caption{Parámetros estimados con cadenas MCMC para BMV}
+    \label{tab:parametros_modelo_cdmx}
+\end{table}
+
+Notemos que $\alpha=0.345$ indica una persistencia relativamente baja del proceso latente. Asimismo, en la Figura. 8 podemos osbervar que las cadenas fluctúan alrededor de sus medias, incluso con variaciones considerables.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/cadenaThetaBMV.png}
+    \caption{Cadenas MCMC para BMV.}
+\end{figure}
+
+De igual manera, en la Figura. 9 podemos osbervar que el filtro proporciona una trayectoria latente estable, que no reproduce cada variación de los rendimientos, ppero representa la dinámica proveniente de su varianza condicional.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/filtroBMV.png}
+    \caption{Estado latente estimado para BMV.}
+\end{figure}
+
+De forma complemetaria, al aplicar los métodos para S\&P 500, los parámetros obtenidos fueron:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{| l | c | c | c |}
+        \hline
+        \textbf{Parámetro} & \textbf{Valor estimado}\\
+        \hline
+        $\beta$ & 0.840 \\
+        $\alpha$ & 0.913 \\
+        $\sigma$ & 0.370 \\
+        \hline
+    \end{tabular}
+    \caption{Parámetros estimados con cadenas MCMC para BMV}
+    \label{tab:parametros_modelo_cdmx}
+\end{table}
+
+
+Podemos notar que $\alpha=0.913$, lo que indica una persistencia elevada del estado latente, sobre todo al compararlo con el parámetro estimado para BMV. Asimismo, $\sigma=0.370$ indica una menor variabilidad de las innovaciones del proceso latente frente al caso de BMV. Lo que podemos observar en la Figura. 10, asi como la forma en que las cadenas fluctúan alrededor de sus medias:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/cadenaThetaS&P500.png}
+    \caption{Cadenas MCMC para S$\&$P 500.}
+\end{figure}
+
+De forma complementaria, en la Figura. 11 podemos observar que la trayectoria para este caso presenta fluctuaciones bajas, aunque con algunos periodos de variabilidad alta, entre los que destaca principalmente la primera mitad del 2025, donde aparecen movimientos muy pronunciados en los rendimientos y un incremento correspondiente en la estimación del estado latente.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{codes/plot/filtroS&P500.png}
+    \caption{Estado latente estimado para S$\&$P 500.}
 \end{figure}
 
 \section{Discusión}
