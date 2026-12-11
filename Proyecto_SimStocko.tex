@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{float}
+\usepackage{booktabs} % Necesario para \toprule, \midrule y \bottomrule
 
 % Colores y recuadros
 \usepackage{xcolor}
@@ -25,7 +26,7 @@
 \usepackage[style=authoryear, backend=biber]{biblatex}
 \addbibresource{referencias.bib}
 
-\title{Proyecto Simulación Estocástica(pending)}
+\title{Inferencia de volatilidad estocástica en rendimientos financieros mediante filtrado de partículas}
 \author{Samantha Florencia Pueblas Sánchez \\ Isaac Garrido Islas \\ Carlos Gabriel Barrera Casasola}
 \date{Noviembre 2026\\
 }
@@ -34,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-	El filtro de partículas bayesiano es de gran utilidad pues permite estimar el estado de sistemas dinámicos, especialmente cuando los procesos no son lineales y el ruido no es gaussiano. El filtrado representa la incertidumbre mediante muestras (partículas). En este trabajo buscamos utilizar el filtro de partículas para estimar parámetros y distribuciones, y en específico aplicar el modelo para estimar una serie de rendimientos financieros reales. Para hacer esto posible comenzamos implementando tres filtros de partículas el filtro Bayes-Markov, Muestreo por importancia secuencial y el Bootstrap. Comparamos los tres filtros de acuerdo a costo computacional y de minimización de RMSE. (falta lo de los resultades).
+	El filtro de partículas bayesiano permite estimar el estado oculto de sistemas dinámicos complejos, siendo especialmente útil en procesos no lineales y con ruido no gaussiano al representar la incertidumbre mediante muestras ponderadas. En este trabajo se emplean técnicas de filtrado secuencial para estimar parámetros y distribuciones posteriores, con el objetivo de inferir la volatilidad latente en series de rendimientos financieros reales. Para ello, se implementan tres algoritmos: el filtro de Bayes-Markov, el Muestreo por Importancia Secuencial (SIS) y el filtro Bootstrap, evaluando este último bajo distintos esquemas de remuestreo. Inicialmente, se valida el desempeño de los algoritmos mediante observaciones sintéticas; posteriormente, se aplica la metodología a datos reales de cierre diario (días hábiles), analizando el IndiceBMVTelecom de enero a noviembre de 2026 y el índice S\&P 500 de enero de 2025 a noviembre de 2026. Los resultados muestran que todos los filtros lograron reproducir la dinámica general, sin embargo el mejor fue el Bootstrap con muestreo multinomial, sitemático y residual. Se concluye que los filtros de partículas constituyen una herramienta robusta para modelar la dinámica de la volatilidad financiera frente a la irregularidad de observaciones del mercado.
 \end{abstract}
 
 
@@ -101,15 +102,15 @@ La importancia de los filtros de partículas radica en su capacidad para estimar
 El documento está dividido en nueve secciones. En la primera se establece la notación utilizada a lo largo del texto; la segunda corresponde a esta introducción; la tercera aborda los antecedentes históricos del filtro de partículas y su vínculo con la teoría de control; en la cuarta se desarrolla el marco teórico, haciendo énfasis en los tres algoritmos estudiados; la quinta expone los objetivos del reporte; en la sexta se detalla la implementación numérica de los filtros, las simulaciones y los experimentos realizados; en la séptima se presentan los resultados obtenidos mediante salidas numéricas y gráficas; en la octava se discuten las dificultades y limitaciones encontradas durante el desarrollo, y finalmente, en la novena se presentan las conclusiones y el trabajo futuro.
 \section{Antecedentes}
 
-A mediados de los años sesenta, los especialistas en teoría de probabilidad comenzaron a desarrollar una teoría general del filtrado no lineal en tiempo continuo (el articule nuevo). La estimación de estados en modelos se utiliza ampliamente en diversas aplicaciones desde la estadística y probabilidad hasta la geofísica.
+A mediados de los años sesenta, los especialistas en teoría de probabilidad comenzaron a desarrollar una teoría general del filtrado no lineal en tiempo continuo (\cite{Kuensch2013}). La estimación de estados en modelos se utiliza ampliamente en diversas aplicaciones desde la estadística y probabilidad hasta la geofísica.
 
-La historia del filtro de partículas óptimo comienza con el filtro de Wiener (Wiener, 1950), el objetivo principal de este método es minimizar el error cuadrático medio (MSE) entre la señal estimada y la señal original. Como todo método tiene sus limitaciones. La limitación del filtro de Wiener era que solo se podia aplicar a señales estacionarias, no fue sino hasta la publicación del artículo de Kalman en 1960 que se empezarían a popularizar estos métodos \cite{sarkka2023bayesian}.
+La historia del filtro de partículas óptimo comienza con el filtro de Wiener (Wiener, 1950), el objetivo principal de este método es minimizar el error cuadrático medio (MSE) entre la señal estimada y la señal original. Como todo método tiene sus limitaciones. La limitación del filtro de Wiener era que solo se podia aplicar a señales estacionarias, no fue sino hasta la publicación del artículo de Kalman en 1960 que se empezarían a popularizar estos métodos (\cite{sarkka2023bayesian}).
 
-El filtro de Kalman resolvió la limitación del filtro de Wiener y lo desplazo por la simplicidad de este. El filtro de Kalman se caracterizo por ser de la clase de Filtros Bayesianos, aunque el filtro de Kalman en sus inicios fue derivado con el enfoque de mínimos cuadrados, las mismas ecuaciones se pueden derivar con estadística y probabilidad puramente Bayesiana \cite{sarkka2023bayesian}. Sin embargo, los dos algoritmos más conocidos para abordar este problema el filtro de Kalman y el filtro para modelos ocultos de Markov (HMM) solo son aplicables, respectivamente, a modelos lineales gaussianos y a modelos con espacios de estados finitos. Incluso cuando el espacio de estados es finito, puede resultar tan extenso que los algoritmos HMM o los de árboles de unión (junction tree) se vuelven computacionalmente demasiado costosos (el articule nuevo).
+El filtro de Kalman resolvió la limitación del filtro de Wiener y lo desplazo por la simplicidad de este. El filtro de Kalman se caracterizo por ser de la clase de Filtros Bayesianos, aunque el filtro de Kalman en sus inicios fue derivado con el enfoque de mínimos cuadrados, las mismas ecuaciones se pueden derivar con estadística y probabilidad puramente Bayesiana \cite{sarkka2023bayesian}. Sin embargo, los dos algoritmos más conocidos para abordar este problema el filtro de Kalman y el filtro para modelos ocultos de Markov (HMM) solo son aplicables, respectivamente, a modelos lineales gaussianos y a modelos con espacios de estados finitos. Incluso cuando el espacio de estados es finito, puede resultar tan extenso que los algoritmos HMM o los de árboles de unión (junction tree) se vuelven computacionalmente demasiado costosos (\cite{doucet2009tutorial}).
 
-Durante las décadas de los setenta y ochenta, se estudió y utilizó la relación entre los modelos lineales de espacio de estados y los modelos ARMA. Un avance fundamental se produjo con el artículo de Gordon, Salmond y Smith (1993), en el que se desarrollaron métodos de Monte Carlo recursivos denominados «filtros de partículas». Resulta interesante señalar que, mucho antes, Handschin y Mayne (1969) ya habían propuesto el uso de métodos de Monte Carlo, pero en su propuesta faltaba la idea del remuestreo. 
+Durante las décadas de los setenta y ochenta, se estudió y utilizó la relación entre los modelos lineales de espacio de estados y los modelos ARMA. Un avance fundamental se produjo con el artículo de Gordon, Salmond y Smith (1993), en el que se desarrollaron métodos de Monte Carlo recursivos denominados filtros de partículas. Resulta interesante señalar que, mucho antes, Handschin y Mayne (1969) ya habían propuesto el uso de métodos de Monte Carlo, pero en su propuesta faltaba la idea del remuestreo (\cite{doucet2009tutorial})
 
-Para hacer frente a estos problemas, se introdujeron los métodos de Montecarlo secuenciales, también conocidos como filtros de partículas (PF, por sus siglas en inglés) (Handschin y Mayne, 1969; Akashi y Kumamoto, 1977). A mediados de la década de 1990, se propusieron de manera independiente varios algoritmos de este tipo bajo diversas denominaciones: filtros de Montecarlo (Kitagawa, 1996), muestreo de importancia secuencial (SIS) con remuestreo (SIR) (Doucet, 1998), filtros bootstrap (Gordon, Salmond y Smith, 1993), modelos de mezclas dinámicas (West, 1993), entre otros. Una de las innovaciones más importantes durante la década de 1990 fue la incorporación de una etapa de remuestreo para evitar los problemas de degeneración inherentes a los algoritmos anteriores (Gordon et al., 1993). Hacia finales de esa década, se propusieron diversas mejoras estadísticas para los filtros de partículas y se establecieron algunas propiedades teóricas fundamentales (articule).
+Para hacer frente a estos problemas, se introdujeron los métodos de Montecarlo secuenciales, también conocidos como filtros de partículas (PF, por sus siglas en inglés) (Handschin y Mayne, 1969; Akashi y Kumamoto, 1977). A mediados de la década de 1990, se propusieron de manera independiente varios algoritmos de este tipo bajo diversas denominaciones: filtros de Montecarlo (Kitagawa, 1996), muestreo de importancia secuencial (SIS) con remuestreo (SIR) (Doucet, 1998), filtros bootstrap (Gordon, Salmond y Smith, 1993), modelos de mezclas dinámicas (West, 1993), entre otros. Una de las innovaciones más importantes durante la década de 1990 fue la incorporación de una etapa de remuestreo para evitar los problemas de degeneración inherentes a los algoritmos anteriores (Gordon et al., 1993). Hacia finales de esa década, se propusieron diversas mejoras estadísticas para los filtros de partículas y se establecieron algunas propiedades teóricas fundamentales (\cite{Kuensch2013}).
 
 Los orígenes de el filtro de partículas Bayesiano nacen de los objetivos de la teoría de control, los cuales son: medir la salida actual del sistema, compararla con la referencia deseada (el objetivo) y actuar sobre las entradas para corregir el error.
 
@@ -124,7 +125,7 @@ El propósito de la inferencia bayesiana (Bernardo y Smith, 1994; Gelman et al.,
 
 % Llegar a que el planteamiento bayesiano amerita utilizar metodos monte carlo
 %%%
-La inferencia bayesiana es el método de inferencia más potente y general disponible, ya que permite incorporar toda la información al alcance del analista \cite{stone2023introduction}.
+La inferencia bayesiana es el método de inferencia más potente y general disponible, ya que permite incorporar toda la información al alcance del analista (\cite{stone2023introduction}).
 
 Existen tres elementos clave para trabajar con la inferencia bayesiana:
 
@@ -134,12 +135,11 @@ Existen tres elementos clave para trabajar con la inferencia bayesiana:
 	\item Recursión bayesiana
 \end{itemize}
 
-$\textit{Probabilidad subjetiva}$:  A menudo se dispone de información sobre el parámetro que se desea estimar que no proviene de mediciones, datos u otros métodos objetivos. Con frecuencia, se trata de información valiosa que debería utilizarse para ayudar a estimar dicho parámetro.\cite{stone2023introduction}
+$\textit{Probabilidad subjetiva}$:  A menudo se dispone de información sobre el parámetro que se desea estimar que no proviene de mediciones, datos u otros métodos objetivos. Con frecuencia, se trata de información valiosa que debería utilizarse para ayudar a estimar dicho parámetro (\cite{stone2023introduction}).
 
-$\textit{Funciones de verosimilitud}$ : Las funciones de verosimilitud desempeñan un papel fundamental, ya que transforman todo tipo de mediciones en funciones definidas sobre el espacio de estados del parámetro. Este método nos permite combinar la información contenida en dicha medición con la distribución a priori del parámetro para obtener la distribución a posteriori, empleando el teorema de Bayes. \cite{stone2023introduction}
+$\textit{Funciones de verosimilitud}$ : Las funciones de verosimilitud desempeñan un papel fundamental, ya que transforman todo tipo de mediciones en funciones definidas sobre el espacio de estados del parámetro. Este método nos permite combinar la información contenida en dicha medición con la distribución a priori del parámetro para obtener la distribución a posteriori, empleando el teorema de Bayes (\cite{stone2023introduction}).
 
-$\textit{Recursión bayesiana}$ : A medida que se dispone de nuevos datos, la recursión bayesiana nos permite revisar nuestra estimación del parámetro de interés de una manera recursiva y fundamentada. Supongamos que hemos calculado la distribución a posteriori de un parámetro a partir de $n$ mediciones o datos y, posteriormente, recibimos una nueva medición un dato adicional, el $(n+1)$-ésimo. La recursión bayesiana nos permite calcular la distribución a posteriori a partir de las $n+1$ mediciones utilizando la distribución a posteriori obtenida con las primeras $n$ mediciones como distribución a priori, combinándola con la función de verosimilitud correspondiente a la $(n+1)$-ésima medición mediante la regla de Bayes. \cite{stone2023introduction}
-
+$\textit{Recursión bayesiana}$ : A medida que se dispone de nuevos datos, la recursión bayesiana nos permite revisar nuestra estimación del parámetro de interés de una manera recursiva y fundamentada. Supongamos que hemos calculado la distribución a posteriori de un parámetro a partir de $n$ mediciones o datos y, posteriormente, recibimos una nueva medición un dato adicional, el $(n+1)$-ésimo. La recursión bayesiana nos permite calcular la distribución a posteriori a partir de las $n+1$ mediciones utilizando la distribución a posteriori obtenida con las primeras $n$ mediciones como distribución a priori, combinándola con la función de verosimilitud correspondiente a la $(n+1)$-ésima medición mediante la regla de Bayes (\cite{stone2023introduction}).
 
 
 
@@ -191,7 +191,7 @@ Donde $w_i = w(X^{(i)})$ son llamados los \textbf{\emph{pesos de importancia}}.
 
 
 \subsubsection{Métodos Monte Carlo Secuenciales}\label{subsubsec: MCSeq}
-Los métodos Monte Carlo Secuenciales (SMC) son una clase de métodos Monte Carlo que muestrean secuencialmente de una sucesión de densidades de probabilidad $\{\pi_n(x_{1:n})\}$ de dimensión creciente \cite{doucet2009tutorial} en el espacio de estados producto $\mathcal{X}^n$. Esto los hace un marco adecuado para el estudio de problemas de filtrado (\textit{filtering}) y de suavizamiento (\textit{smoothering}). En particular, el filtro de recursión bayesiano, de muestreo por importancia y el filtro de partículas \textit{bootstrap} pertenecen a esta categoría.
+Los métodos Monte Carlo Secuenciales (SMC) son una clase de métodos Monte Carlo que muestrean secuencialmente de una sucesión de densidades de probabilidad $\{\pi_n(x_{1:n})\}$ de dimensión creciente (\cite{doucet2009tutorial}) en el espacio de estados producto $\mathcal{X}^n$. Esto los hace un marco adecuado para el estudio de problemas de filtrado (\textit{filtering}) y de suavizamiento (\textit{smoothering}). En particular, el filtro de recursión bayesiano, de muestreo por importancia y el filtro de partículas \textit{bootstrap} pertenecen a esta categoría.
 
 
 Los métodos SMC se componen de un muestreo por importancia secuencial y un remuestreo condicional (\cite{chopin2020SMC}, \cite{dhayalkar2025particlefiltersimplestepbystep})
@@ -639,11 +639,105 @@ Estudiar e implementar el filtro de partículas para la estimación de parámetr
 \end{itemize}
 
 
-\section{Métodos}
+\section{Método}
 
+Comenzamos formulando el modelo de volatilidad estocástica. Para la implementación usaremos el lenguaje de programación Python con las siguientes librerías: \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib} y \texttt{scipy.stats}.
 
+\subsection{Formulación del modelo de volatilidad estocástica}
 
+Las ecuaciones programadas en los filtros corresponden al modelo clásico de volatilidad estocástica en tiempo discreto.
+La ecuación de estado (volatilidad oculta $X_k$) sigue un proceso autorregresivo de orden 1, AR(1):
+\[
+X_{k} = \alpha X_{k-1} + \sigma \Delta t_k \epsilon_k, \quad \epsilon_k \sim \mathcal{N}(0, 1)
+\]
+Mientras que la ecuación de observación (rendimiento financiero $Y_k$) depende de la volatilidad oculta:
+\[
+Y_k = \beta \exp(X_k / 2) \eta_k, \quad \eta_k \sim \mathcal{N}(0, 1)
+\]
+Donde $\theta = (\beta, \alpha, \sigma)$ son los parámetros desconocidos del modelo.
 
+\subsection{Implementación de los filtros de partículas}
+
+Como vemos a lo largo del trabajo, es necesario usar la técnica de remuestreo para evitar el problema de degeneración. Decidimos implementarla con cuatro opciones:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Opciones de remuestreo disponibles}
+    \label{tab:metodos_remuestreo}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Código} & \textbf{Descripción} \\
+        \midrule
+        \texttt{'sys'}  & Remuestreo sistemático. \\
+        \texttt{'res'}  & Remuestreo residual. \\
+        \texttt{'mult'} & Remuestreo multinomial. \\
+        \texttt{'none'} & Sin remuestreo (mantiene los pesos originales). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Con la función de remuestreo hecha, podemos seguir con la implementación de los filtros de partículas.
+
+El primer filtro de partículas que programamos en el trabajo es el de Bayes-Markov (secuencial sin remuestreo). Inicializa $N$ partículas desde la distribución estacionaria del proceso
+\[
+\mathcal{N}\left(0, \frac{\sigma^2}{1-\sigma^2}\right).
+\]
+
+En cada paso de tiempo $k$, la función propaga las partículas hacia adelante y después calcula la verosimilitud $L$ de haber observado el rendimiento real de $Y_k$ dada cada partícula. Actualiza los pesos multiplicando el peso anterior por la verosimilitud ($w = L \cdot p_k$) y los normaliza. Finalmente, calcula la estimación de la volatilidad como el promedio ponderado de las partículas.
+
+La segunda función que se implementa es el filtrado con remuestreo por importancia (filtro Bootstrap). Esta versión es mucho más robusta que el filtro anterior, pues trabaja en escala logarítmica $(log\_wHat, log\_g)$ y aplica el truco de restar el máximo $(m = log\_wHat.max())$ para evitar problemas de desbordamiento numérico (underflow/overflow). Además, aplica la función \texttt{resampl} en cada paso de tiempo para duplicar las partículas más probables y descartar las menos probables.
+
+Para este trabajo conocemos la densidad de transición exacta de nuestro proceso, así que estamos generando muestras de la densidad que queremos y no hizo falta usar una densidad instrumental en el muestreo por importancia.
+
+Una de las dificultades que presentan los filtros es que se asume $\theta$ conocido. Usualmente, con datos reales no es posible conocer los parámetros originales (\cite{hinojosa_filtro}). Entonces usamos un algoritmo Particle Marginal Metropolis-Hastings (PMMH), implementado en la función \texttt{FPMH}. Es un método MCMC (Markov Chain Monte Carlo) donde, en cada iteración $i$, se propone un nuevo vector de parámetros.
+
+Para usar esta función definimos las distribuciones a priori (\texttt{log\_prio} y \texttt{sample\_prio}), que definen el conocimiento inicial sobre los parámetros antes de ver los datos:
+\[
+\sigma \sim \text{GammaInversa}(a) \quad \text{(asegura que } \sigma > 0\text{).}
+\]
+\[
+\alpha \sim \text{Normal Truncada}(b, c) \quad \text{en el intervalo } [0, 1] \text{ (asegura estacionariedad).}
+\]
+\[
+\beta \sim \text{Normal Truncada}(d, e) \quad \text{en } [0, \infty) \text{ (asegura que sea positivo).}
+\]
+
+El algoritmo, calcula la media y desviación estándar de las últimas $m$ muestras aceptadas. Como la verosimilitud exacta $p(Y \mid \theta_{\text{prop}})$ no tiene forma analítica cerrada, llama a $FP\_SIR(\ldots, return\_loglik=True)$ para obtener una estimación insesgada de la log-verosimilitud. El criterio de aceptación del algoritmo es calcular la proporción de aceptación del Metropolis-Hastings combinando la verosimilitud estimada, la a priori y la corrección por asimetría de la propuesta $(log\_q\_curr - log\_q\_prop)$. Si se acepta, actualiza el estado actual de la cadena.
+
+Al final, descarta el periodo de calentamiento $(burn\_in)$ y devuelve la cadena de muestras de la distribución posterior de $\theta$, junto con la tasa de aceptación $(accept\_rate)$.
+
+\subsection{Prueba con observaciones sintéticas}
+
+Para las simulaciones con observaciones sintéticas probamos los métodos de filtrado ya implementados. Iniciamos la simulación con $N = 10000$ partículas y comparamos los dos filtros; además, con los diferentes tipos de remuestreo podemos ver cuál recupera de mejor manera la volatilidad. Esto nos ayudará a ver qué filtro usar para la simulación de datos reales.
+
+Para la comparación usamos el $log(ESS)$ para ver en qué momento los pesos colapsan de acuerdo con la cantidad de partículas. También usamos el RMSE para medir la distancia promedio entre la volatilidad estimada por el filtro y la volatilidad real simulada. Para este caso sintético, el uso de RMSE es crucial para ver que el filtro recupere la trayectoria verdadera y, con esto, podremos ver qué técnica de remuestreo es la mejor, y también verificar la convergencia para distintos valores de las partículas.
+
+\subsection{Aplicación a serie de rendimientos financieros reales}
+
+Para la aplicación real se usaron datos de IndiceBMVTelecom, que es un índice diario de la Bolsa Mexicana de Valores (laboral de enero a noviembre del año 2026) de servicios de comunicaciones bajo la clasificación sectorial CompMX (serie SF364687). El otro ejemplo usa datos de Indice $S\&P$ 500 de cierre diario (laboral) de enero de 2025 a noviembre de 2026, recuperado de Google Finance.
+
+Como las observaciones no son diarias, se consideraron los intervalos de tiempo irregulares. Para la técnica del filtrado usaremos Bootstrap con remuestreo sistemático, tanto para la recuperación de parámetros como para la reconstrucción de la trayectoria.
+
+\begin{verbatim}
+rng = np.random.default_rng(seed=1221)
+N = 1000
+n_iter = 3000
+burn_in = 1000
+resample = 'sys'
+\end{verbatim}
+
+Para el experimento usaremos $N = 1000$ partículas, con un periodo de burn-in de $burn\_in = 1000$.
+
+Para la otra simulación estaremos usando la misma configuración del experimento:
+\begin{verbatim}
+rng = np.random.default_rng(seed=1221)
+N = 1000
+n_iter = 3000
+burn_in = 1000
+resample = 'sys'
+\end{verbatim}
+
+Con el algoritmo bien implementado y con los experimentos ya correctamente calibrados, podemos seguir al apartado de resultados.
 \section{Resultados}
 Al conocer la trayectoria verdadera del estado latente y los parámetros utilizados para generar los datos, se comparó con las estimaciones obtenidas por los distintos filtros de partículas, lo que permitió analizar el desempeño de cada método. Los resultados se muestran en la Figura 1.
 \begin{figure}[H]
