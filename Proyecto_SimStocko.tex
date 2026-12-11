@@ -645,16 +645,16 @@ Estudiar e implementar el filtro de partículas para la estimación de parámetr
 
 
 \section{Resultados}
-Al conocer los parámetros verdaderos del modelo, se contrastaron con las estimaciones obtenidas por los distintos filtros, permitiendo analizar el desempeño de cada uno de ellos, lo que podemos observar en la Figura. 1:
+Al conocer la trayectoria verdadera del estado latente y los parámetros utilizados para generar los datos, se comparó con las estimaciones obtenidas por los distintos filtros de partículas, lo que permitió analizar el desempeño de cada método. Los resultados se muestran en la Figura 1.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\linewidth]{codes/plot/filtroSimuladoThetaKnow.png}
     \caption{Comparación de los filtros de partículas en la estimación de la volatilidad latente para datos simulados.}
 \end{figure}
 
-El primer aspecto a destacar es que, si bien todos los filtros presentaron un comportamiento adecuado, el filtro de importancia sin remuestreo fue el que mostró las mayores discrepancias entre los parámetros reales y sus respectivas estimaciones. Por otro lado, los filtros de importancia con muestreo sistemático, residual y multinomial presentaron resultados similares entre sí, reflejando un desempeño notable.
+El primer aspecto a destacar es que todos los filtros lograron reproducir la dinámica general del estado latente. Sin embargo, el filtro de importancia sin remuestreo presentó las mayores discrepancias respecto a la trayectoria verdadera. Por otro lado, los filtros de importancia con muestreo sistemático, residual y multinomial presentaron resultados similares entre sí, reflejando un desempeño notable.
 
-Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{ y } \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro. A partir de esto podemos afirmar que las estimaciones recuperan razonablemente los parámetros originales, aunque existen diferencias entre los valores estimados y los verdaderos, sobre todo en la estimación de $\sigma$, lo que podemos observar en la siguiente tabla de resultados:
+Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropolis-Hastings para estimar los parámetros $\beta, \alpha \text{ y } \sigma$, la gráfica resultante fue la Figura 2. En ella podemos observar que la línea roja representa la media posterior de cada parámetro. A partir de las distribuciones posteriores, se observa que las medias estimadas se encuentran relativamente cerca de los valores utilizados para generar los datos. No obstante, las diferencias no son iguales para todos los parámetros, siendo \(\sigma\) el que presenta la mayor discrepancia respecto a su valor verdadero.:
 \begin{table}[H]
     \centering
     \begin{tabular}{| l | c | c | c |}
@@ -676,14 +676,14 @@ Ahora bien, al analizar el comportamiento de las cadenas generadas por Metropoli
     \caption{Evolución de las cadenas MCMC y distribución posterior de los parámetros del modelo para datos simulados.}
 \end{figure}
 
-Posteriormente, al comparar el estado latente simulado con su estimación obtenida mediante el filtro de partículas, utilizando los parámetros estimados previamente con Metropolis-Hastings, podemos observar que el filtro conserva la capacidad de reconstruir la dinámica general del estado latente. Esto podemos apreciarlo en la figura 3.
+Posteriormente, se evaluó la estimación del estado latente utilizando los parámetros obtenidos mediante Metropolis-Hastings, en lugar de los valores originales del modelo. Como se observa en la Figura 3, el filtro conserva la capacidad de reproducir la dinámica general del estado latente, aunque presenta discrepancias en algunas de sus fluctuaciones más pronunciadas.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/filtroSimuladoThetaUnknow.png}
     \caption{Estimación de la volatilidad latente mediante el filtro de partículas utilizando parámetros estimados.}
 \end{figure}
 
-Por otro lado, al graficar la evolución temporal del ESS en la Figura. 4, podemos observar que el ESS disminuye conforme el tiempo avanza para todos los números de partículas. Cabe destacar que los más grandes comienzan con valores de ESS más elevados y mantienen valores positivos durante más tiempo. Sin embargo, alrededor de los tiempos 50–100, prácticamente todas las curvas se aproximan a cero.
+Por otro lado, al graficar la evolución temporal del log(ESS) en la Figura. 4, podemos observar que el ESS disminuye conforme el tiempo avanza para todos los números de partículas. Cabe destacar que las poblaciones con mayor número de partículas presentan inicialmente valores más elevados del tamaño efectivo de muestra. Sin embargo, conforme avanza el tiempo, el ESS disminuye progresivamente para todos los tamaños de población, lo que evidencia la degeneración de los pesos. Alrededor de los tiempos 50–100, las curvas muestran una reducción considerable de sus valores.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/ESS.png}
@@ -692,7 +692,7 @@ Por otro lado, al graficar la evolución temporal del ESS en la Figura. 4, podem
 
 Todo esto se  puede apreciar de mejor manera en las Figuras. 5, 6 y 7. En la primera de ellas se muestra el RMSE para cada número de partículas, aunque los resultados no muestral alguna tendencia estrictamente decreciente. Ahora bien, al realizar 50 ejecuciones y promediar el RMSE de estas los resultados fueron contundentes, pues este disminuye de forma drástica conforme el número de partículas aumenta, lo que muestra una mejora en la precisión promedio de la estimación, lo que se puede apreciar en la Figura. 6.
 
-Asimismo, al calcular el ESS relativo promedio y visualizarlo en la Figura. 7, podemos observar que este mantiene el mismo comportamiento que el del RMSE promedio, donde disminuye a medida que el número de partículas aumenta.
+Asimismo, al calcular el ESS relativo promedio, se observa que este disminuye conforme aumenta el número de partículas. Este comportamiento contrasta con el observado para el RMSE promedio, que también disminuye al incrementar el tamaño de la población. Por lo tanto, aunque utilizar un mayor número de partículas mejora la precisión promedio de la estimación, no implica necesariamente un incremento en la proporción de partículas que contribuyen efectivamente al cálculo.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/RMSE.png}
@@ -725,7 +725,7 @@ Ahora bien, al aplicar los métodos a datos financieros reales no conocemos la t
     \label{tab:parametros_modelo_cdmx}
 \end{table}
 
-Notemos que $\alpha=0.345$ indica una persistencia relativamente baja del proceso latente. Asimismo, en la Figura. 8 podemos osbervar que las cadenas fluctúan alrededor de sus medias, incluso con variaciones considerables.
+Notemos que $\alpha=0.346$ indica una persistencia relativamente baja del proceso latente. Asimismo, en la Figura 8 podemos osbervar que las cadenas fluctúan alrededor de sus medias, incluso con variaciones considerables.
 
 \begin{figure}[H]
     \centering
@@ -733,7 +733,7 @@ Notemos que $\alpha=0.345$ indica una persistencia relativamente baja del proces
     \caption{Cadenas MCMC para BMV.}
 \end{figure}
 
-De igual manera, en la Figura. 9 podemos osbervar que el filtro proporciona una trayectoria latente estable, que no reproduce cada variación de los rendimientos, ppero representa la dinámica proveniente de su varianza condicional.
+De igual manera, en la Figura 9 podemos osbervar que el filtro proporciona una trayectoria latente estable, que no reproduce cada variación de los rendimientos, ppero representa la dinámica proveniente de su varianza condicional.
 
 \begin{figure}[H]
     \centering
@@ -753,12 +753,12 @@ De forma complemetaria, al aplicar los métodos para S\&P 500, los parámetros o
         $\sigma$ & 0.370 \\
         \hline
     \end{tabular}
-    \caption{Parámetros estimados con cadenas MCMC para BMV}
+    \caption{Parámetros estimados con cadenas MCMC para el S$\&$P 500}
     \label{tab:parametros_modelo_cdmx}
 \end{table}
 
 
-Podemos notar que $\alpha=0.913$, lo que indica una persistencia elevada del estado latente, sobre todo al compararlo con el parámetro estimado para BMV. Asimismo, $\sigma=0.370$ indica una menor variabilidad de las innovaciones del proceso latente frente al caso de BMV. Lo que podemos observar en la Figura. 10, asi como la forma en que las cadenas fluctúan alrededor de sus medias:
+El valor estimado de \(\alpha=0.913\) sugiere una elevada persistencia del proceso latente, especialmente al compararlo con el valor obtenido para la BMV. Esto implica que las perturbaciones en el estado latente tienden a disiparse más lentamente. Por otra parte, el valor de \(\sigma=0.370\) indica una menor magnitud de las innovaciones del proceso latente respecto al caso de la BMV. Lo que podemos observar en la Figura. 10, asi como la forma en que las cadenas fluctúan alrededor de sus medias:
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\linewidth]{codes/plot/cadenaThetaS&P500.png}
@@ -773,8 +773,16 @@ De forma complementaria, en la Figura. 11 podemos observar que la trayectoria pa
 \end{figure}
 
 \section{Discusión}
+El primer elemeno a destacar es que, partiendo de los resultados anteriores, podemos afirmar que el remuestro ayuda a combatir la degeneración de los pesos, pues los tres casos que ocupan lo ocupan tuvieron resultados similares y mejores que el filtro de importancia sin remuestreo. Esto puede explicarse por el papel del remuestreo en la reducción de la degeneración de los pesos, ya que permite concentrar la población de partículas en aquellas que tienen mayor contribución a la distribución posterior. No obstante, las diferencias visuales entre las variantes de remuestreo son pequeñas, por lo que los resultados no permiten establecer una superioridad clara de una sobre las demás.
+
+Asimismo, partiendo de los resultados de las simulaciones, podemos afirmar que Metropolis-Hastings recuperó los parámetros sintéticos de forma efectiva, aunque presento mayor discrepancia a la hora de estimar $\sigma$, reflejando que el método no sostiene la misma preisición con todos los componentes del modelo.
+
+Por otro lado, al aumentar el número de partículas, tanto el RMSE promedio como el ESS relativo promedio disminuyeron. Esto indica que, si bien el incremento en la cantidad total de partículas mejoró la precisión promedio de las estimaciones, también redujo la proporción de partículas que contribuían efectivamente al proceso de estimación. Por lo tanto, el incremento de N no representa necesariamente una mejora proporcional en la eficiencia de la población, sino que sería pertinente considerar la degeneración de los pesos y el costo computacional asociado al uso de poblaciones más grandes.
+
+Finalmente, la aplicación del modelo a los rendimientos financieros de la BMV y del S&P 500 permitió obtener estimaciones distintas para los parámetros del proceso latente. El problema reside en que en estos casos no se dispone de la trayectoria verdadera del estado latente. Por esta razón, no es posible calcular directamente el error de estimación ni determinar qué tan cercana es la trayectoria reconstruida a la volatilidad real y, con ello, las estimaciones obtenidas deben interpretarse como aproximaciones de la dinámica latente compatible con las observaciones y los parámetros estimados.
 
 \section{Conclusiones}
+En conjunto, los resultados muestran que los filtros de partículas permiten aproximar la evolución de estados latentes en modelos de volatilidad estocástica. Sin embargo, su desempeño depende de factores como el tamaño de la población, el mecanismo de remuestreo y la degeneración de los pesos. Asimismo, la combinación del filtrado con métodos de estimación de parámetros permite extender su aplicación a series financieras reales, aunque la ausencia de observaciones directas del estado latente impone limitaciones en la evaluación de la precisión de las estimaciones.
 
 \clearpage
 \nocite{*}
